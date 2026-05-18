@@ -1,0 +1,897 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
+<title>Cyber Cafe Pro</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<!-- PDF Generate karne ke liye libraries -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+<style>
+:root {
+  --bg: #f8fafc; --white: #ffffff;
+  --blue: #2563eb; --blue-d: #1d4ed8; --blue-xl: #eff6ff; --blue-l: #dbeafe; --blue-m: #93c5fd;
+  --green: #059669; --green-l: #ecfdf5; --green-txt: #10b981;
+  --amber: #d97706; --amber-l: #fffbeb;
+  --red: #dc2626; --red-l: #fef2f2;
+  --violet: #7c3aed; --violet-l: #f5f3ff;
+  --border: #e2e8f0; --border2: #cbd5e1;
+  --t1: #0f172a; --t2: #1e293b; --t3: #475569; --t4: #64748b; --t5: #94a3b8;
+  --sh1: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
+  --sh2: 0 10px 15px -3px rgba(0, 0, 0, 0.08), 0 4px 6px -2px rgba(0, 0, 0, 0.04);
+  --sh3: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+  --r: 20px; --r2: 14px; --r3: 10px;
+  --sw: 280px; --bnav: 70px;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+body { background: var(--bg); color: var(--t1); font-family: 'Plus Jakarta Sans', sans-serif; min-height: 100vh; overflow-x: hidden; }
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 10px; }
+
+/* ══ SIDEBAR (PC) ══ */
+.sidebar { position: fixed; left: 0; top: 0; bottom: 0; width: var(--sw); background: var(--white); border-right: 1px solid var(--border); display: flex; flex-direction: column; z-index: 90; box-shadow: var(--sh1); }
+.sb-brand { padding: 24px 20px; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 14px; }
+.sb-logo { width: 48px; height: 48px; border-radius: 14px; background: linear-gradient(135deg, var(--blue), #1e40af); display: flex; align-items: center; justify-content: center; font-size: 24px; box-shadow: 0 6px 16px rgba(37,99,235,.28); flex-shrink: 0; }
+.sb-title { font-size: 17px; font-weight: 800; color: var(--t1); }
+.sb-sub { font-size: 12px; color: var(--t4); font-weight: 600; margin-top: 2px; }
+.sb-clock { padding: 16px 20px; border-bottom: 1px solid var(--border); background: var(--blue-xl); }
+.sb-time { font-family: 'JetBrains Mono', monospace; font-size: 24px; font-weight: 800; color: var(--blue); letter-spacing: -1px; }
+.sb-date { font-size: 12px; color: var(--t4); font-weight: 600; margin-top: 4px; }
+.sb-nav { flex: 1; padding: 16px 12px; overflow-y: auto; }
+.sb-btn { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-radius: var(--r3); cursor: pointer; transition: all .2s; color: var(--t3); font-size: 15px; font-weight: 600; border: none; background: transparent; width: 100%; text-align: left; margin-bottom: 4px; font-family: inherit;}
+.sb-btn .si { font-size: 20px; width: 24px; text-align: center; }
+.sb-btn:hover { background: var(--bg); color: var(--t1); }
+.sb-btn.on { background: var(--blue-xl); color: var(--blue); }
+
+/* ══ TOPBAR (Mobile) ══ */
+.topbar { display: none; background: var(--white); border-bottom: 1px solid var(--border); padding: 0 16px; height: 60px; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 80; box-shadow: 0 1px 2px rgba(0,0,0,0.03); }
+.tb-brand { display: flex; align-items: center; gap: 12px; }
+.tb-logo { width: 36px; height: 36px; border-radius: 10px; background: linear-gradient(135deg, var(--blue), #1e40af); display: flex; align-items: center; justify-content: center; font-size: 18px; }
+.tb-title { font-size: 18px; font-weight: 800; color: #991b1b; }
+.menu-btn { width: 40px; height: 40px; border-radius: 10px; border: none; background: transparent; font-size: 24px; cursor: pointer; display: flex; align-items: center; justify-content: center; color: var(--t1); }
+
+/* ══ BOTTOM NAV (Mobile) ══ */
+.bnav { display: none; position: fixed; bottom: 0; left: 0; right: 0; height: var(--bnav); background: var(--white); border-top: 1px solid var(--border); z-index: 95; padding-bottom: env(safe-area-inset-bottom); box-shadow: 0 -4px 10px rgba(0,0,0,0.03); }
+.bnav-row { display: flex; height: 100%; align-items: stretch; }
+.bni { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; border: none; background: transparent; cursor: pointer; font-family: inherit; transition: all .2s; position: relative; }
+.bni::after { content: ''; position: absolute; top: 0; left: 30%; right: 30%; height: 3px; border-radius: 0 0 4px 4px; background: var(--blue); transform: scaleX(0); transition: transform .3s; }
+.bni.on::after { transform: scaleX(1); }
+.bni-ico { font-size: 22px; transition: transform .3s; opacity: 0.6; filter: grayscale(1); }
+.bni.on .bni-ico { transform: scale(1.15) translateY(-2px); opacity: 1; filter: grayscale(0); }
+.bni-lbl { font-size: 11px; font-weight: 700; color: var(--t4); }
+.bni.on .bni-lbl { color: var(--blue); }
+
+/* ══ MAIN ══ */
+.main { margin-left: var(--sw); min-height: 100vh; }
+.pg { display: none; animation: fadeIn .3s ease; }
+.pg.on { display: block; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+.wrap { max-width: 900px; margin: 0 auto; padding: 24px 20px 80px; }
+
+/* ══ CARDS & INPUTS ══ */
+.ph { margin-bottom: 24px; display: flex; align-items: center; gap: 8px; }
+.ph-title { font-size: 26px; font-weight: 900; color: var(--t1); letter-spacing: -0.5px; }
+.card { background: var(--white); border: 1px solid var(--border); border-radius: var(--r); padding: 24px; margin-bottom: 24px; box-shadow: var(--sh1); }
+.card-title { display: flex; align-items: center; gap: 8px; font-size: 16px; font-weight: 800; color: var(--t2); margin-bottom: 20px; }
+
+.lbl { display: block; font-size: 11px; font-weight: 800; color: var(--t4); text-transform: uppercase; margin-bottom: 8px; letter-spacing: 0.5px; }
+.svc-inp, .svc-sel { width: 100%; padding: 14px; border: 1.5px solid var(--border2); border-radius: 12px; background: var(--bg); font-family: inherit; font-size: 15px; font-weight: 600; outline: none; transition: all .2s; color: var(--t1); }
+.svc-inp:focus, .svc-sel:focus { border-color: var(--blue); background: var(--white); box-shadow: 0 0 0 4px var(--blue-l); }
+.g2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+
+.btn-save { width: 100%; padding: 16px; margin-top: 24px; border: none; border-radius: 12px; background: linear-gradient(135deg, var(--blue), #1e40af); color: #fff; font-size: 16px; font-weight: 800; cursor: pointer; box-shadow: 0 8px 20px rgba(37,99,235,.25); transition: all 0.2s; }
+.btn-save:active { transform: scale(0.98); }
+
+/* ══ SERVICES ROWS IN ENTRY ══ */
+.svc-line { background: var(--white); border: 1.5px solid var(--border); border-radius: 16px; padding: 18px; margin-bottom: 16px; box-shadow: 0 2px 4px rgba(0,0,0,0.02); }
+.svc-line-hd { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; border-bottom: 1px dashed var(--border); padding-bottom: 10px; }
+.svc-line-hd-title { font-size: 14px; font-weight: 800; color: var(--blue-d); }
+.btn-del-text { background: transparent; border: none; color: var(--red); font-weight: 800; font-size: 13px; cursor: pointer; display: flex; align-items: center; gap: 4px; padding: 4px 8px; border-radius: 8px; transition: 0.2s; }
+.btn-del-text:active { background: var(--red-l); }
+.svc-line-body { display: flex; flex-direction: column; gap: 14px; }
+.svc-line-row-dual { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.inp-grp { display: flex; flex-direction: column; gap: 6px; }
+.inp-grp-label { font-size: 11px; font-weight: 800; color: var(--t4); text-transform: uppercase; }
+
+.btn-add-svc { width: 100%; padding: 14px; background: transparent; border: 1.5px dashed var(--blue); color: var(--blue); font-size: 15px; font-weight: 800; border-radius: 14px; cursor: pointer; transition: all 0.2s; }
+.btn-add-svc:hover { background: var(--blue-xl); }
+
+/* CUSTOM SEARCHABLE DROPDOWN CSS */
+.search-container { position: relative; display: flex; align-items: center; }
+.search-arrow { position: absolute; right: 14px; font-size: 12px; color: var(--t4); pointer-events: none; }
+.svc-list { position: absolute; top: calc(100% + 4px); left: 0; right: 0; background: var(--white); border: 1px solid var(--border); border-radius: 12px; box-shadow: var(--sh3); z-index: 100; max-height: 250px; overflow-y: auto; }
+.svc-list-item { padding: 14px; border-bottom: 1px solid var(--bg); font-size: 14px; font-weight: 700; color: var(--t2); cursor: pointer; transition: 0.2s; display: flex; justify-content: space-between; align-items: center; }
+.svc-list-item:last-child { border-bottom: none; }
+.svc-list-item:hover { background: var(--blue-xl); color: var(--blue); }
+.svc-list-item span { color: var(--green-txt); font-family: 'JetBrains Mono', monospace; font-weight: 800; }
+.svc-list-empty { padding: 14px; color: var(--t4); font-size: 13px; font-weight: 600; text-align: center; }
+
+/* ══ HISTORY & TODAY UI ══ */
+.mhdr { display: flex; align-items: center; justify-content: space-between; padding: 14px 20px; background: var(--white); border-radius: 16px; margin-top: 24px; margin-bottom: 12px; box-shadow: var(--sh1); border: 1px solid var(--border); }
+.mhn { font-size: 16px; font-weight: 900; color: #1e3a8a; }
+.mhdr-right { display: flex; align-items: center; gap: 12px; }
+.mhc { font-size: 14px; color: var(--blue); font-weight: 700; }
+.mht { font-family: 'JetBrains Mono', monospace; font-size: 15px; font-weight: 800; color: var(--green-txt); background: var(--white); padding: 4px 12px; border-radius: 20px; border: 1px solid var(--border); box-shadow: 0 2px 4px rgba(0,0,0,0.02); }
+
+.day-hdr { display: flex; justify-content: space-between; align-items: center; padding: 12px 4px; margin: 8px 0; border-bottom: 1.5px dashed var(--border2); }
+.day-date { font-size: 14px; font-weight: 800; color: var(--amber); }
+.day-tot { font-size: 15px; font-weight: 800; color: var(--green-txt); font-family: 'JetBrains Mono', monospace; }
+
+/* Record Item Card */
+.hlist { display: flex; flex-direction: column; gap: 14px; }
+.hitem { background: var(--white); border: 1px solid var(--border); border-radius: 16px; padding: 16px; display: flex; align-items: flex-start; gap: 16px; box-shadow: 0 2px 8px rgba(0,0,0,0.02); }
+.hico { width: 48px; height: 48px; border-radius: 50%; background: var(--green-l); border: 1.5px solid #d1fae5; display: flex; align-items: center; justify-content: center; font-size: 22px; flex-shrink: 0; }
+.hinf { flex: 1; min-width: 0; }
+.hi-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
+.hname { font-size: 16px; font-weight: 800; color: var(--t1); }
+.htot { font-family: 'JetBrains Mono', monospace; font-size: 18px; font-weight: 800; color: var(--green-txt); }
+
+.hi-meta { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+.hi-meta-info { font-size: 13px; color: var(--t3); font-weight: 600; display: flex; align-items: center; gap: 6px; }
+.del-btn { display: flex; align-items: center; gap: 4px; background: var(--white); border: 1px solid var(--border2); color: var(--t3); font-size: 12px; font-weight: 700; padding: 6px 12px; border-radius: 20px; cursor: pointer; transition: all .2s; }
+.del-btn:active { background: var(--red-l); color: var(--red); border-color: var(--red); }
+
+/* Service List details in cards */
+.hi-svcs { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; }
+.hi-svc-row { display: flex; justify-content: space-between; align-items: center; font-size: 14px; font-weight: 600; }
+.hi-svc-row-name { color: var(--t3); }
+.hi-svc-row-price { color: var(--green-txt); font-family: 'JetBrains Mono', monospace; }
+.hi-discount { display: inline-block; color: var(--green-txt); font-size: 13px; font-weight: 700; margin-top: 6px; }
+
+/* Filters & PDF Row */
+.filter-wrap { display: flex; align-items: center; gap: 8px; background: var(--bg); padding: 6px; border-radius: 16px; border: 1px solid var(--border); margin-bottom: 24px; flex-wrap: wrap; }
+.fbtn-grp { display: flex; gap: 4px; flex: 1; min-width: 200px; }
+.fbtn { flex: 1; text-align: center; padding: 12px 10px; border-radius: 12px; border: 1.5px solid transparent; background: transparent; color: var(--t3); font-size: 13px; font-weight: 800; cursor: pointer; transition: all .2s; }
+.fbtn.on { background: var(--white); color: var(--blue); border-color: var(--border2); box-shadow: var(--sh1); }
+
+.month-picker-box { display: flex; align-items: center; gap: 8px; background: var(--white); border: 1.5px solid var(--border2); border-radius: 12px; padding: 0 14px; height: 44px; position: relative; overflow: hidden; box-shadow: 0 1px 2px rgba(0,0,0,0.02); }
+.month-picker-box input { border: none; outline: none; font-family: inherit; font-size: 14px; font-weight: 800; color: var(--t1); background: transparent; cursor: pointer; }
+
+.pdf-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.pdf-btn { padding: 14px; border-radius: 12px; font-size: 14px; font-weight: 800; cursor: pointer; text-align: center; border: none; transition: all 0.2s; display: flex; align-items: center; justify-content: center; gap: 8px; }
+.pdf-btn:active { transform: scale(0.98); }
+
+/* DRAWER */
+.drw-bg { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.5); backdrop-filter: blur(2px); z-index: 150; }
+.drw-bg.open { display: block; }
+.drw { position: fixed; left: 0; top: 0; bottom: 0; width: 280px; background: var(--white); z-index: 160; transform: translateX(-100%); transition: transform .3s cubic-bezier(0.4, 0, 0.2, 1); box-shadow: var(--sh3); }
+.drw.open { transform: translateX(0); }
+
+/* Service Management Items */
+.svc-item { background: var(--white); border: 1px solid var(--border); border-radius: 16px; padding: 16px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 1px 3px rgba(0,0,0,0.02); }
+.svc-item-name { font-weight: 800; font-size: 16px; color: var(--t1); }
+.svc-item-rate { color: var(--green-txt); font-weight: 700; font-size: 14px; margin-top: 4px; font-family: 'JetBrains Mono', monospace; }
+
+@media(max-width: 768px) {
+  .sidebar { display: none !important; }
+  .topbar { display: flex; }
+  .bnav { display: block; }
+  .main { margin-left: 0; padding-bottom: calc(var(--bnav) + 10px); }
+  .g2 { grid-template-columns: 1fr; }
+  .mhdr { padding: 14px 16px; }
+  .card { padding: 20px; border-radius: 16px; }
+}
+
+.toast { position: fixed; bottom: 100px; left: 50%; transform: translateX(-50%) translateY(40px); background: #1e293b; color: #fff; padding: 14px 24px; border-radius: 30px; font-size: 14px; font-weight: 700; box-shadow: var(--sh3); z-index: 999; opacity: 0; transition: all .3s; pointer-events: none; }
+.toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+.empty { padding: 40px; text-align: center; color: var(--t4); font-size: 15px; font-weight: 600; }
+</style>
+</head>
+<body>
+
+<!-- TOPBAR (Mobile) -->
+<div class="topbar">
+  <div class="tb-brand">
+    <div class="tb-logo">💻</div>
+    <div class="tb-title">Cyber Cafe Pro</div>
+  </div>
+  <button class="menu-btn" onclick="openDrw()">≡</button>
+</div>
+
+<!-- DRAWER (Mobile) -->
+<div class="drw-bg" id="drwBg" onclick="closeDrw()"></div>
+<div class="drw" id="drw">
+  <div class="sb-brand">
+    <div class="sb-logo">💻</div>
+    <div><div class="sb-title">Cyber Cafe Pro</div><div class="sb-sub">Manager</div></div>
+  </div>
+  <div class="sb-nav">
+    <button class="sb-btn on" onclick="goTab('entry',this);closeDrw()" data-tab="entry"><span class="si">📝</span> New Entry</button>
+    <button class="sb-btn" onclick="goTab('today',this);closeDrw()" data-tab="today"><span class="si">📊</span> Today's Report</button>
+    <button class="sb-btn" onclick="goTab('history',this);closeDrw()" data-tab="history"><span class="si">🗂️</span> History</button>
+    <button class="sb-btn" onclick="goTab('services',this);closeDrw()" data-tab="services"><span class="si">⚙️</span> Services</button>
+  </div>
+</div>
+
+<!-- SIDEBAR (PC) -->
+<div class="sidebar">
+  <div class="sb-brand">
+    <div class="sb-logo">💻</div>
+    <div><div class="sb-title">Cyber Cafe Pro</div><div class="sb-sub">Business Manager</div></div>
+  </div>
+  <div class="sb-clock">
+    <div class="sb-time" id="clk">--:--</div>
+    <div class="sb-date" id="cdt">--</div>
+  </div>
+  <div class="sb-nav">
+    <button class="sb-btn on" onclick="goTab('entry',this)" data-tab="entry"><span class="si">📝</span> New Entry</button>
+    <button class="sb-btn" onclick="goTab('today',this)" data-tab="today"><span class="si">📊</span> Today's Report</button>
+    <button class="sb-btn" onclick="goTab('history',this)" data-tab="history"><span class="si">🗂️</span> History Data</button>
+    <button class="sb-btn" onclick="goTab('services',this)" data-tab="services"><span class="si">⚙️</span> Services</button>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+
+<!-- ░░ 1. ENTRY PAGE ░░ -->
+<div id="pg-entry" class="pg on">
+<div class="wrap">
+  <div class="ph"><div class="ph-title">New Entry ✍️</div></div>
+
+  <div class="card">
+    <div class="card-title">👤 Customer Details</div>
+    <div class="g2">
+      <div><span class="lbl">Customer Name</span><input type="text" id="cName" class="svc-inp" placeholder="Naam (Optional)"></div>
+      <div><span class="lbl">Mobile No.</span><input type="number" id="cMob" class="svc-inp" placeholder="Number (Optional)"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">🛒 Services</div>
+    
+    <!-- Services List Inject Hoga Yaha -->
+    <div id="svcLines"></div>
+    
+    <button type="button" class="btn-add-svc" onclick="addLine()">➕ Aur Service Jodein</button>
+
+    <div class="g2" style="margin-top:24px;">
+      <div>
+        <span class="lbl">Discount Dena Hai? (₹)</span>
+        <input type="number" id="disc" class="svc-inp" placeholder="₹ 0" min="0" oninput="calcTotal()">
+      </div>
+      <div>
+        <span class="lbl">Payment Mode</span>
+        <select id="payMode" class="svc-sel">
+          <option value="Cash">💵 Cash</option>
+          <option value="UPI">📲 UPI</option>
+          <option value="Card">💳 Card</option>
+        </select>
+      </div>
+    </div>
+
+    <div style="background:#eff6ff; border:2px dashed var(--blue-m); border-radius:16px; padding:20px; margin-top:24px; text-align:center;">
+      <div style="font-size:13px; font-weight:800; color:var(--blue); text-transform:uppercase; letter-spacing:0.5px;">Grand Total</div>
+      <div style="font-family:'JetBrains Mono', monospace; font-size:36px; font-weight:900; color:var(--blue); margin-top:4px;" id="totalDisp">₹0</div>
+    </div>
+
+    <button class="btn-save" onclick="saveEntry()">✅ Save Record</button>
+  </div>
+</div>
+</div>
+
+<!-- ░░ 2. TODAY PAGE ░░ -->
+<div id="pg-today" class="pg">
+<div class="wrap">
+  <div class="ph"><div class="ph-title">Today's Dashboard 📊</div></div>
+  
+  <div class="card" style="padding: 24px;">
+    <div style="display:flex; justify-content:space-between; align-items:center;">
+      <div>
+        <div style="font-size:13px; color:var(--t4); font-weight:800; margin-bottom:6px; text-transform:uppercase;">Aaj Ke Entries</div>
+        <div style="font-size:26px; font-weight:900; color:var(--blue);" id="tCnt">0 Bill</div>
+      </div>
+      <div style="text-align:right;">
+        <div style="font-size:13px; color:var(--t4); font-weight:800; margin-bottom:6px; text-transform:uppercase;">Aaj Ki Kamayi</div>
+        <div style="font-size:28px; font-weight:900; color:var(--green-txt); font-family:'JetBrains Mono', monospace;" id="tAmt">₹0</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">🕐 Aaj Ke Records</div>
+    <div class="hlist" id="todayList"></div>
+  </div>
+</div>
+</div>
+
+<!-- ░░ 3. HISTORY PAGE ░░ -->
+<div id="pg-history" class="pg">
+<div class="wrap">
+  <div class="ph"><div class="ph-title">History / Records 🗂️</div></div>
+  
+  <div class="card">
+    <div class="card-title">🔎 Filter & Download Report</div>
+    
+    <div class="filter-wrap">
+      <div class="fbtn-grp">
+        <button class="fbtn on" onclick="setF('all',this)">Sabhi Records</button>
+        <button class="fbtn" onclick="setF('month',this)">Is Mahine Ka</button>
+      </div>
+      <div class="month-picker-box">
+        <span style="font-size:18px;">🗓️</span>
+        <input type="month" id="monthPicker" onchange="filterByMonth(this.value)">
+      </div>
+    </div>
+    
+    <div class="pdf-row">
+      <button class="pdf-btn" style="background:var(--blue); color:#fff; box-shadow: 0 4px 12px rgba(37,99,235,0.25);" onclick="exportPDF()"><span>📑</span> Download PDF</button>
+      <button class="pdf-btn" style="background:var(--red-l); color:var(--red);" onclick="clearAll()"><span>🗑️</span> Data Clear</button>
+    </div>
+  </div>
+
+  <div id="histView"></div>
+</div>
+</div>
+
+<!-- ░░ 4. SERVICES PAGE ░░ -->
+<div id="pg-services" class="pg">
+<div class="wrap">
+  <div class="ph"><div class="ph-title">Manage Services ⚙️</div></div>
+  
+  <div class="card">
+    <div class="card-title">➕ Nayi Service Jodein</div>
+    <div class="g2">
+      <div><span class="lbl">Service Ka Naam</span><input type="text" id="nSvcName" class="svc-inp" placeholder="Jaise: Lamination"></div>
+      <div><span class="lbl">Rate (₹)</span><input type="number" id="nSvcRate" class="svc-inp" placeholder="₹ Kitna?"></div>
+    </div>
+    <button class="btn-save" style="margin-top: 16px; background: linear-gradient(135deg, var(--green), #047857); box-shadow: 0 6px 16px rgba(5,150,105,.25);" onclick="addSvc()">✅ Service Save Karein</button>
+  </div>
+  
+  <div class="card">
+    <div class="card-title">📋 List of Services</div>
+    <div id="svcMgmtList"></div>
+  </div>
+</div>
+</div>
+
+</div>
+
+<!-- BOTTOM NAV -->
+<nav class="bnav">
+  <div class="bnav-row">
+    <button class="bni on" onclick="goTab('entry',this)" data-tab="entry"><div class="bni-ico">📝</div><div class="bni-lbl">Entry</div></button>
+    <button class="bni" onclick="goTab('today',this)" data-tab="today"><div class="bni-ico">📊</div><div class="bni-lbl">Today</div></button>
+    <button class="bni" onclick="goTab('history',this)" data-tab="history"><div class="bni-ico">🗂️</div><div class="bni-lbl">History</div></button>
+    <button class="bni" onclick="goTab('services',this)" data-tab="services"><div class="bni-ico">⚙️</div><div class="bni-lbl">Services</div></button>
+  </div>
+</nav>
+
+<div class="toast" id="toast"></div>
+
+<!-- 🔥 FIREBASE MODULE SCRIPT 🔥 -->
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getDatabase, ref, set, onValue, remove } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyCvvA1VN0OjKgyZi1AnGuKAdcuLriW-yfQ",
+  authDomain: "arpna-cyber-cafe.firebaseapp.com",
+  databaseURL: "https://arpna-cyber-cafe-default-rtdb.firebaseio.com",
+  projectId: "arpna-cyber-cafe",
+  storageBucket: "arpna-cyber-cafe.firebasestorage.app",
+  messagingSenderId: "790205338470",
+  appId: "1:790205338470:web:cfdb5f2e26cfed7c7a6ea7",
+  measurementId: "G-0BEL8N110N"
+};
+
+// Initialize Firebase
+const app = initializeApp(firebaseConfig);
+const db = getDatabase(app);
+
+// ════ WINDOW BINDINGS (Taki HTML me buttons kaam karein) ════
+window.goTab = goTab;
+window.openDrw = openDrw;
+window.closeDrw = closeDrw;
+window.addLine = addLine;
+window.removeLine = removeLine;
+window.updateLineData = updateLineData;
+window.openSearch = openSearch;
+window.filterSearch = filterSearch;
+window.selectSvc = selectSvc;
+window.calcTotal = calcTotal;
+window.saveEntry = saveEntry;
+window.delEntry = delEntry;
+window.setF = setF;
+window.filterByMonth = filterByMonth;
+window.exportPDF = exportPDF;
+window.clearAll = clearAll;
+window.addSvc = addSvc;
+window.delSvc = delSvc;
+
+// Default Data
+const DEF_SVCS=[
+  {name:'Photocopy', rate:2},
+  {name:'Color Printout', rate:10},
+  {name:'Printout B&W', rate:10},
+  {name:'Lamination', rate:30}
+];
+
+let svcs = [];
+let ents = [];
+let curFilt = 'all'; 
+let selectedMonthFilter = null; 
+let lines = []; 
+let lineIdCtr = 0;
+
+// ════ FIREBASE REALTIME LISTENERS ════
+
+// 1. Services ka data DB se lao
+onValue(ref(db, 'services'), (snapshot) => {
+  const data = snapshot.val();
+  if (data) {
+    svcs = data;
+  } else {
+    // Agar DB khali hai to default save kardo
+    svcs = DEF_SVCS;
+    set(ref(db, 'services'), svcs); 
+  }
+  renderSvcMgmt();
+});
+
+// 2. Entries (Bills) ka data DB se lao
+onValue(ref(db, 'entries'), (snapshot) => {
+  const data = snapshot.val();
+  if (data) {
+    // Firebase objects ko array banakar time se sort kar rahe hain (New bill upar aayega)
+    ents = Object.values(data).sort((a, b) => b.id - a.id);
+  } else {
+    ents = [];
+  }
+  updateDash();
+  renderToday();
+  renderHistory();
+});
+
+
+// TABS NAVIGATION
+function goTab(t, btn){
+  document.querySelectorAll('.pg').forEach(p=>p.classList.remove('on'));
+  document.getElementById('pg-'+t).classList.add('on');
+  document.querySelectorAll('.sb-btn, .bni').forEach(b=>b.classList.remove('on'));
+  document.querySelectorAll(`[data-tab="${t}"]`).forEach(el=>el.classList.add('on'));
+  
+  if(t==='today') renderToday();
+  if(t==='history') renderHistory();
+  if(t==='services') renderSvcMgmt();
+  window.scrollTo(0,0);
+}
+
+function openDrw(){ document.getElementById('drwBg').classList.add('open'); document.getElementById('drw').classList.add('open'); }
+function closeDrw(){ document.getElementById('drwBg').classList.remove('open'); document.getElementById('drw').classList.remove('open'); }
+
+// ════ ENTRY LOGIC (EMPTY BY DEFAULT) ════
+function addLine(){
+  lines.push({id: ++lineIdCtr, svcName: '', qty: '', rate: ''});
+  renderLines(); calcTotal();
+}
+
+function removeLine(id){
+  lines = lines.filter(l=>l.id!==id);
+  if(lines.length===0) addLine();
+  else { renderLines(); calcTotal(); }
+}
+
+function updateLineData(id, field, val) {
+  const l = lines.find(x => x.id === id);
+  if(!l) return;
+  l[field] = val === '' ? '' : Math.max(0, Number(val)||0);
+  calcTotal();
+}
+
+// ── Dropdown & Search Logic ──
+function openSearch(id) {
+  document.querySelectorAll('.svc-list').forEach(el => el.style.display = 'none'); 
+  const listEl = document.getElementById('svc-list-' + id);
+  listEl.style.display = 'block';
+  
+  renderSearchList(id, ''); 
+  setTimeout(() => document.getElementById('svc-input-' + id).select(), 10);
+}
+
+function filterSearch(id, val) {
+  const l = lines.find(x => x.id === id);
+  if(!l) return;
+  
+  l.svcName = val;
+  const s = svcs.find(x => x.name.toLowerCase() === val.toLowerCase());
+  
+  if(s) {
+    l.rate = s.rate;
+    document.getElementById(`rate-${id}`).value = s.rate;
+  }
+  
+  calcTotal();
+  renderSearchList(id, val); 
+}
+
+function renderSearchList(id, query) {
+  const listEl = document.getElementById('svc-list-' + id);
+  const q = query.toLowerCase();
+  
+  const filtered = query === '' 
+    ? svcs 
+    : svcs.filter(s => s.name.toLowerCase().includes(q));
+  
+  if(filtered.length === 0) {
+    listEl.innerHTML = `<div class="svc-list-empty">Nayi custom service banayein</div>`;
+    return;
+  }
+  
+  listEl.innerHTML = filtered.map(s => `
+    <div class="svc-list-item" onmousedown="selectSvc(${id}, '${s.name.replace(/'/g, "\\'")}')">
+      ${s.name} <span>₹${s.rate}</span>
+    </div>
+  `).join('');
+}
+
+function selectSvc(id, name) {
+  const l = lines.find(x => x.id === id);
+  if(!l) return;
+  l.svcName = name;
+  const s = svcs.find(x => x.name === name);
+  if(s) l.rate = s.rate;
+  renderLines(); 
+  calcTotal();
+}
+
+// Bahar click par dropdown hide
+document.addEventListener('mousedown', (e) => {
+  if(!e.target.closest('.search-container')) {
+    document.querySelectorAll('.svc-list').forEach(el => el.style.display = 'none');
+  }
+});
+
+function renderLines(){
+  document.getElementById('svcLines').innerHTML = lines.map((l, i)=>`
+    <div class="svc-line">
+      <div class="svc-line-hd">
+        <div class="svc-line-hd-title">${i+1}. Service Chunein</div>
+        <button type="button" class="btn-del-text" onclick="removeLine(${l.id})">🗑️ Hatao</button>
+      </div>
+      <div class="svc-line-body">
+        
+        <div class="inp-grp">
+          <label class="inp-grp-label">Service Ka Naam (Search Karein)</label>
+          <div class="search-container">
+            <input type="text" class="svc-inp" id="svc-input-${l.id}" value="${l.svcName}"
+                   placeholder="Naam likhein ya list se chunein..."
+                   style="padding-right: 32px;"
+                   onfocus="openSearch(${l.id})"
+                   oninput="filterSearch(${l.id}, this.value)"
+                   autocomplete="off">
+            <span class="search-arrow">▼</span>
+            <div id="svc-list-${l.id}" class="svc-list" style="display:none;"></div>
+          </div>
+        </div>
+
+        <div class="svc-line-row-dual">
+          <div class="inp-grp">
+            <label class="inp-grp-label">Quantity</label>
+            <input type="number" class="svc-inp" value="${l.qty}" min="1" placeholder="Kitna?" oninput="updateLineData(${l.id},'qty',this.value)">
+          </div>
+          <div class="inp-grp">
+            <label class="inp-grp-label">Rate (₹)</label>
+            <input type="number" class="svc-inp" id="rate-${l.id}" value="${l.rate}" min="0" placeholder="₹ Rate" oninput="updateLineData(${l.id},'rate',this.value)">
+          </div>
+        </div>
+        
+      </div>
+    </div>`).join('');
+}
+
+function calcTotal(){
+  const sub = lines.reduce((s,l) => s + (Number(l.qty)*Number(l.rate)), 0);
+  const d = Number(document.getElementById('disc').value) || 0;
+  document.getElementById('totalDisp').textContent = '₹' + Math.max(0, sub - d);
+}
+
+// FIREBASE SAVING LOGIC
+function saveEntry(){
+  const validLines = lines.filter(l => l.svcName.trim() !== '' && Number(l.qty) > 0 && Number(l.rate) > 0);
+  
+  if(validLines.length === 0){
+    toast('⚠️ Kam se kam 1 valid Service detail bharein!', '#d97706'); return; 
+  }
+
+  const sub = validLines.reduce((s,l) => s + (Number(l.qty)*Number(l.rate)), 0);
+  const d = Number(document.getElementById('disc').value) || 0;
+  
+  const entryId = Date.now();
+  const entry = {
+    id: entryId,
+    services: validLines.map(l=>({name:l.svcName, qty:Number(l.qty), rate:Number(l.rate), subtotal:Number(l.qty)*Number(l.rate)})),
+    total: Math.max(0, sub - d),
+    discount: d,
+    payment: document.getElementById('payMode').value,
+    customer: document.getElementById('cName').value.trim(),
+    ts: new Date().toISOString(),
+    date: new Date().toLocaleDateString('en-IN'),
+  };
+  
+  // Push Entry to Firebase DB
+  set(ref(db, 'entries/' + entryId), entry).then(() => {
+    document.getElementById('cName').value = '';
+    document.getElementById('disc').value = '';
+    lines = []; addLine();
+    toast('☁️ Record Saved to Cloud!', '#059669');
+  }).catch((err) => {
+    toast('❌ Error: ' + err.message, '#dc2626');
+  });
+}
+
+// ════ REPORTS & HISTORY LOGIC ════
+function itemHTML(e){
+  const d = new Date(e.ts);
+  const time = d.toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'}).toLowerCase();
+  const multi = e.services.length > 1;
+  const title = multi ? `${e.services.length} Services` : e.services[0].name;
+  
+  let payIco = '💵';
+  if(e.payment==='UPI') payIco = '📲';
+  if(e.payment==='Card') payIco = '💳';
+
+  const svcsHtml = e.services.map(s=>`
+    <div class="hi-svc-row">
+      <span class="hi-svc-row-name">● ${s.name} x${s.qty}</span>
+      <span class="hi-svc-row-price">₹${s.subtotal}</span>
+    </div>
+  `).join('');
+
+  const discHtml = e.discount > 0 ? `<div class="hi-discount">🏷️ Discount: -₹${e.discount}</div>` : '';
+
+  return `
+  <div class="hitem">
+    <div class="hico">🛒</div>
+    <div class="hinf">
+      <div class="hi-top">
+        <div class="hname">${title}</div>
+        <div class="htot">₹${e.total}</div>
+      </div>
+      <div class="hi-meta">
+        <div class="hi-meta-info">
+          <span>${payIco}</span> ${e.payment} &nbsp;|&nbsp; ⏰ ${time}
+        </div>
+        <button class="del-btn" onclick="delEntry(${e.id})">🗑️ Delete</button>
+      </div>
+      <div class="hi-svcs">
+        ${svcsHtml}
+        ${discHtml}
+      </div>
+    </div>
+  </div>`;
+}
+
+function delEntry(id){
+  if(!confirm('Kiya aap sach mein is bill ko delete karna chahte hain?')) return;
+  
+  // Remove from Firebase DB
+  remove(ref(db, 'entries/' + id)).then(() => {
+    toast('🗑️ Record Deleted from Cloud', '#dc2626');
+  }).catch((err) => {
+    toast('❌ Error: ' + err.message, '#dc2626');
+  });
+}
+
+function updateDash(){
+  const today = new Date().toLocaleDateString('en-IN');
+  const tE = ents.filter(e => e.date === today);
+  const tT = tE.reduce((s,e) => s+e.total, 0);
+  
+  if(document.getElementById('tCnt')) document.getElementById('tCnt').textContent = tE.length + ' Bill';
+  if(document.getElementById('tAmt')) document.getElementById('tAmt').textContent = '₹' + tT;
+}
+
+function renderToday(){
+  const today = new Date().toLocaleDateString('en-IN');
+  const tE = ents.filter(e => e.date === today);
+  const el = document.getElementById('todayList');
+  if(tE.length){ el.innerHTML = tE.map(e=>itemHTML(e)).join(''); }
+  else { el.innerHTML = '<div class="empty"><p>Aaj koi entry nahi hui hai</p></div>'; }
+}
+
+function setF(f, btn){
+  curFilt = f; selectedMonthFilter = null; 
+  document.getElementById('monthPicker').value = ''; 
+  document.querySelectorAll('.fbtn').forEach(b=>b.classList.remove('on')); 
+  btn.classList.add('on');
+  renderHistory();
+}
+
+function filterByMonth(val){
+  if(!val) { setF('all', document.querySelector('.fbtn')); return; }
+  selectedMonthFilter = val;
+  curFilt = 'custom';
+  document.querySelectorAll('.fbtn').forEach(b=>b.classList.remove('on')); 
+  renderHistory();
+}
+
+function getFilteredEnts(){
+  const now = new Date(); 
+  let list = [...ents];
+  
+  if(selectedMonthFilter) {
+    const [year, month] = selectedMonthFilter.split('-');
+    list = list.filter(e => {
+      const d = new Date(e.ts);
+      return d.getFullYear() === parseInt(year) && (d.getMonth() + 1) === parseInt(month);
+    });
+  } else if(curFilt === 'month'){
+    list = list.filter(e => {
+      const d = new Date(e.ts);
+      return d.getMonth()===now.getMonth() && d.getFullYear()===now.getFullYear();
+    });
+  }
+  return list;
+}
+
+function renderHistory(){
+  const list = getFilteredEnts();
+  const el = document.getElementById('histView');
+  
+  if(!list.length){
+    el.innerHTML = '<div class="empty"><p>Koi record nahi mila</p></div>';
+    return;
+  }
+  
+  const monthsData = {};
+  list.forEach(e => {
+    const d = new Date(e.ts);
+    const monthKey = d.toLocaleDateString('hi-IN', { month: 'long', year: 'numeric' });
+    const dayKey = d.toLocaleDateString('hi-IN', { weekday: 'long', day: 'numeric', month: 'long' });
+    
+    if(!monthsData[monthKey]) monthsData[monthKey] = { total: 0, count: 0, days: {} };
+    monthsData[monthKey].total += e.total;
+    monthsData[monthKey].count++;
+    
+    if(!monthsData[monthKey].days[dayKey]) monthsData[monthKey].days[dayKey] = { items: [], total: 0 };
+    monthsData[monthKey].days[dayKey].items.push(e);
+    monthsData[monthKey].days[dayKey].total += e.total;
+  });
+  
+  let html = '';
+  for (const [mo, moData] of Object.entries(monthsData)) {
+    html += `
+    <div style="margin-bottom: 24px;">
+      <div class="mhdr">
+        <span class="mhn">📅 ${mo}</span>
+        <div class="mhdr-right">
+          <span class="mhc">${moData.count} Bill</span>
+          <span class="mht">₹${moData.total}</span>
+        </div>
+      </div>`;
+      for (const [day, dayData] of Object.entries(moData.days)) {
+        html += `
+        <div class="day-hdr">
+          <span class="day-date">🗓️ ${day}</span>
+          <span class="day-tot">₹${dayData.total}</span>
+        </div>
+        <div class="hlist" style="margin-bottom:16px;">
+          ${dayData.items.map(e => itemHTML(e)).join('')}
+        </div>`;
+      }
+    html += `</div>`;
+  }
+  el.innerHTML = html;
+}
+
+function exportPDF(){
+  try {
+    toast('⏳ PDF Generate ho raha hai...', '#d97706');
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF();
+    
+    const list = getFilteredEnts();
+    if(!list.length){
+      toast('⚠️ PDF ke liye koi data nahi hai!', '#dc2626');
+      return;
+    }
+    
+    doc.setFontSize(18);
+    doc.text("Cyber Cafe Pro - Sales Report", 14, 20);
+    
+    let reportType = curFilt === 'month' ? "Current Month Records" : (selectedMonthFilter ? selectedMonthFilter + " Records" : "All History Records");
+    doc.setFontSize(11);
+    doc.text("Filter: " + reportType, 14, 28);
+    
+    let totalAmount = 0;
+    const tableData = list.map(e => {
+      totalAmount += e.total;
+      const dateObj = new Date(e.ts);
+      const dateStr = dateObj.toLocaleDateString('en-IN') + '\n' + dateObj.toLocaleTimeString('en-IN', {hour:'2-digit', minute:'2-digit'});
+      const custStr = e.customer ? e.customer : 'N/A';
+      const svcsStr = e.services.map(s => `${s.name} (x${s.qty})`).join('\n');
+      return [dateStr, custStr, svcsStr, e.payment, `Rs. ${e.total}`];
+    });
+    
+    doc.autoTable({
+      startY: 35,
+      head: [['Date & Time', 'Customer', 'Services Availed', 'Mode', 'Amount']],
+      body: tableData,
+      theme: 'grid',
+      headStyles: { fillColor: [37, 99, 235], textColor: [255,255,255], fontStyle: 'bold' },
+      styles: { fontSize: 9, cellPadding: 4, valign: 'middle' }
+    });
+    
+    const finalY = doc.lastAutoTable.finalY + 15;
+    doc.setFontSize(14);
+    doc.setFont("helvetica", "bold");
+    doc.text(`Total Revenue (Rs): ${totalAmount}`, 14, finalY);
+    
+    doc.save("CyberCafe_Report.pdf");
+    toast('✅ PDF Downloaded Successfully!', '#059669');
+  } catch(err) {
+    console.error(err);
+    toast('❌ PDF download error!', '#dc2626');
+  }
+}
+
+function clearAll(){
+  if(!confirm('Sab data hamesha ke liye delete ho jayega. Confirm karein?')) return;
+  
+  // Entire Entries Clear From DB
+  remove(ref(db, 'entries')).then(() => {
+    toast('🗑️ Sab Data Clear Ho Gaya', '#dc2626');
+  });
+}
+
+// ════ SERVICES MANAGEMENT ════
+function renderSvcMgmt(){
+  document.getElementById('svcMgmtList').innerHTML = svcs.map((s,i)=>`
+    <div class="svc-item">
+      <div>
+        <div class="svc-item-name">${s.name}</div>
+        <div class="svc-item-rate">Rate: ₹${s.rate}</div>
+      </div>
+      <button class="del-btn" onclick="delSvc(${i})">🗑️ Delete</button>
+    </div>
+  `).join('');
+}
+
+function addSvc(){
+  const name = document.getElementById('nSvcName').value.trim();
+  const rate = Number(document.getElementById('nSvcRate').value) || 0;
+  if(!name){ toast('⚠️ Service ka naam likhein!', '#d97706'); return; }
+  
+  const newSvcs = [...svcs, {name, rate}];
+  
+  set(ref(db, 'services'), newSvcs).then(() => {
+    document.getElementById('nSvcName').value=''; document.getElementById('nSvcRate').value='';
+    toast('✅ Service Jod Di Gayi!', '#059669');
+    lines = []; addLine(); 
+  });
+}
+
+function delSvc(i){
+  if(!confirm('Is service ko list se hatayein?')) return;
+  const newSvcs = [...svcs];
+  newSvcs.splice(i, 1);
+  
+  set(ref(db, 'services'), newSvcs).then(() => {
+    toast('🗑️ Service Removed', '#dc2626');
+    lines = []; addLine();
+  });
+}
+
+function toast(msg, bg){
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.style.background = bg; t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), 2500);
+}
+
+setInterval(()=>{
+  const d=new Date();
+  document.getElementById('clk').textContent=d.toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'});
+  document.getElementById('cdt').textContent=d.toLocaleDateString('en-IN',{weekday:'short',day:'2-digit',month:'short'});
+},1000);
+
+// App initialization
+addLine(); 
+</script>
+</body>
+</html>
