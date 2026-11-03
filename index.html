@@ -1,374 +1,777 @@
 <!DOCTYPE html>
-<html lang="hi">
+<html lang="en">
 <head>
-<meta charset="UTF-8"/>
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
-<title>Cyber Cafe Pro</title>
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<!-- PDF Generate karne ke liye libraries -->
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0d1b35">
+<title>Arpana Jan Seva Kendra</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,600,0,0" />
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-database-compat.js"></script>
+
 <style>
-:root {
-  --bg: #f8fafc; --white: #ffffff;
-  --blue: #2563eb; --blue-d: #1d4ed8; --blue-xl: #eff6ff; --blue-l: #dbeafe; --blue-m: #93c5fd;
-  --green: #059669; --green-l: #ecfdf5; --green-txt: #10b981;
-  --amber: #d97706; --amber-l: #fffbeb;
-  --red: #dc2626; --red-l: #fef2f2;
-  --violet: #7c3aed; --violet-l: #f5f3ff;
-  --border: #e2e8f0; --border2: #cbd5e1;
-  --t1: #0f172a; --t2: #1e293b; --t3: #475569; --t4: #64748b; --t5: #94a3b8;
-  --sh1: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
-  --sh2: 0 10px 15px -3px rgba(0, 0, 0, 0.08), 0 4px 6px -2px rgba(0, 0, 0, 0.04);
-  --sh3: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
-  --r: 20px; --r2: 14px; --r3: 10px;
-  --sw: 280px; --bnav: 70px;
+:root{
+  --bg:#f0f4fb;--card:#fff;--ink:#14213d;--muted:#637085;--line:#dde4ef;
+  --blue:#2457d6;--blt:#eaf0ff;--green:#0f7040;--glt:#e4f5ec;
+  --red:#c43c3c;--rlt:#fff0f0;--amber:#b96000;--alt:#fff8e6;
+  --r:14px;--sh:0 2px 16px #14213d0d;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  background:var(--bg);color:var(--ink);
+  font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+  min-height:100svh;-webkit-tap-highlight-color:transparent;
+}
+.ms{font-family:'Material Symbols Rounded';font-size:20px;line-height:1;display:inline-block;vertical-align:middle}
+
+/* HEADER (NO INSTALL BUTTON) */
+.hdr{
+  background:linear-gradient(135deg,#0d1b35,#1e3a8a);color:#fff;
+  padding:calc(28px + env(safe-area-inset-top, 0px)) 16px 12px;
+  position:sticky;top:0;z-index:50;box-shadow:0 3px 14px rgba(0,0,0,0.2);
+}
+.hdr-in{max-width:1600px;margin:auto;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.brand{display:flex;gap:10px;align-items:center}
+.logo{width:42px;height:42px;border-radius:10px;background:#fff2;border:1.5px solid #fff3;display:grid;place-items:center;font-size:19px;font-weight:900;color:#fff;flex-shrink:0}
+.brand h1{font-size:16px;font-weight:800;line-height:1.2}
+.brand p{font-size:10px;color:#c5d5f8;margin-top:1px}
+.hdr-r{display:flex;align-items:center;gap:10px;font-size:11px;color:#c5d5f8;text-align:right}
+.net-dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:4px;vertical-align:middle}
+.net-dot.online{background:#22c55e;box-shadow:0 0 6px #22c55e}
+.net-dot.offline{background:#ef4444;box-shadow:0 0 6px #ef4444}
+.net-dot.syncing{background:#eab308;box-shadow:0 0 6px #eab308}
+
+.wrap{width:100%;max-width:1600px;margin:auto;padding:14px 14px 90px}
+
+/* TABS */
+.tabs{display:flex;gap:7px;margin-bottom:14px;overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{
+  flex:1;white-space:nowrap;border:1.5px solid var(--line);background:var(--card);
+  color:#45516a;border-radius:10px;padding:10px 12px;font:700 13px/1 inherit;
+  cursor:pointer;transition:all .15s;text-align:center;display:inline-flex;align-items:center;justify-content:center;gap:6px;
+}
+.tab .ms{font-size:18px}
+.tab.active{background:var(--blue);color:#fff;border-color:var(--blue);box-shadow:0 3px 10px #2457d630}
+section{display:none}
+section.active{display:block}
+
+/* GRID & CARDS */
+.home-grid{display:grid;grid-template-columns:1fr;gap:14px;align-items:start}
+.bill-card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh)}
+.search-wrap{padding:14px 14px 0}
+.search-box{position:relative}
+.search-inp{
+  display:block;width:100%;padding:13px 40px;border:2px solid var(--line);
+  border-radius:11px;font:16px inherit;color:var(--ink);background:#fff;
+}
+.search-inp:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px #2457d615}
+.s-ico{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--muted);pointer-events:none}
+.s-clr{position:absolute;right:12px;top:50%;transform:translateY(-50%);background:#e8eef8;border:0;border-radius:50%;width:24px;height:24px;cursor:pointer;align-items:center;justify-content:center;color:#637085;display:none}
+.s-clr.show{display:flex}
+
+.drop{background:#fff;border:2px solid var(--blue);border-radius:11px;margin:8px 14px 0;overflow:hidden;box-shadow:0 8px 28px #2457d622;display:none}
+.drop.open{display:block}
+.di{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;cursor:pointer;border-bottom:1px solid var(--line)}
+.di:last-child{border-bottom:0}
+.di.hl,.di:active{background:var(--blt)}
+.di-n{font-size:14px;font-weight:700}
+.di-p{font-size:13px;font-weight:700;color:var(--blue);flex-shrink:0;margin-left:8px}
+
+.cart-wrap{padding:12px 14px}
+.cart-header-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;padding:0 2px}
+.cart-title-lbl{font-size:12px;font-weight:800;color:var(--muted);text-transform:uppercase}
+.cart-clear-btn{background:none;border:0;color:var(--red);font-size:12px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:3px}
+.cart-empty{text-align:center;color:var(--muted);font-size:13px;padding:30px 16px;border:2px dashed var(--line);border-radius:10px}
+
+.ci{display:flex;flex-direction:column;gap:8px;padding:10px 12px;background:#f7f9fd;border:1px solid var(--line);border-radius:10px;margin-bottom:8px}
+.ci-top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.ci-name{font-size:14px;font-weight:700;color:var(--ink);flex:1}
+.ci-del{background:var(--rlt);color:var(--red);border:1.5px solid #ffcccc;border-radius:8px;width:32px;height:32px;cursor:pointer;display:grid;place-items:center;flex-shrink:0}
+.ci-bot{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.ci-price-box{display:flex;align-items:center;gap:4px}
+.ci-rate-lbl{font-size:11px;font-weight:700;color:var(--muted)}
+.ci-pr{width:60px;padding:5px 6px;border:1.5px solid var(--line);border-radius:7px;font:700 13px inherit;text-align:center;color:var(--ink);background:#fff}
+.qb{display:flex;align-items:center;gap:6px;flex-shrink:0}
+.qbb{width:28px;height:28px;border-radius:7px;background:#e0e8f8;color:var(--blue);border:0;cursor:pointer;font-size:16px;font-weight:800;display:grid;place-items:center}
+.qbn{font-size:14px;font-weight:800;min-width:20px;text-align:center}
+.ci-sub{font-size:14px;font-weight:800;color:var(--blue);text-align:right}
+
+/* BILL FOOTER */
+.bill-foot{padding:12px 14px;border-top:1px solid var(--line);background:#fafcff}
+.disc-box{display:flex;justify-content:space-between;align-items:center;gap:8px;background:#fff;border:1.5px dashed #cbd5e1;border-radius:10px;padding:8px 10px;margin-bottom:10px;flex-wrap:wrap}
+.disc-lbl{font-size:12px;font-weight:800;color:#475569;display:flex;align-items:center;gap:4px}
+.disc-chips{display:flex;gap:4px;align-items:center}
+.d-chip{background:#f1f5f9;border:1px solid #cbd5e1;color:#334155;border-radius:6px;padding:3px 7px;font:800 11px inherit;cursor:pointer}
+.d-chip:hover{background:var(--amber);color:#fff;border-color:var(--amber)}
+.disc-inp-wrap{display:flex;align-items:center;gap:3px}
+.disc-inp{width:60px;padding:4px 6px;border:1.5px solid #cbd5e1;border-radius:7px;font:800 13px inherit;text-align:center;color:var(--amber);background:#fff}
+
+.tot-sub-row{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--muted);font-weight:700;margin-bottom:3px}
+.tot-row{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px}
+.tot-lbl{font-size:13px;font-weight:700;color:var(--muted)}
+.tot-val{font-size:26px;font-weight:900;color:var(--blue)}
+
+.pay-btn-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.pay-act-btn{
+  padding:13px 6px;border-radius:11px;border:0;font:800 13px inherit;
+  cursor:pointer;color:#fff;display:flex;align-items:center;justify-content:center;gap:5px;
+  box-shadow:0 3px 10px rgba(0,0,0,0.08);transition:all .15s;
+}
+.pay-act-btn .ms{font-size:18px}
+.pay-act-btn:disabled{opacity:.3;cursor:not-allowed}
+.btn-cash{background:var(--green)}
+.btn-upi{background:var(--blue)}
+.btn-udhar{background:var(--red)}
+
+.panel{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px;box-shadow:var(--sh);margin-bottom:14px}
+.panel:last-child{margin-bottom:0}
+.ptitle{font-size:15px;font-weight:800;margin-bottom:12px;display:flex;align-items:center;gap:6px}
+.ptitle .ms{font-size:20px;color:var(--blue)}
+
+.qstats{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:8px;margin-bottom:14px}
+.qs-box{background:#f7f9fd;border:1px solid var(--line);border-radius:10px;padding:10px 6px;text-align:center}
+.qs-lbl{font-size:10px;color:var(--muted);font-weight:800;text-transform:uppercase}
+.qs-val{font-size:16px;font-weight:800;margin-top:2px}
+
+.rec-row-home{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.rec-row-home:last-child{border-bottom:0}
+
+/* EXPENSES SECTION */
+.exp-stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.exp-stat-card{background:#f8fafd;border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;align-items:center;gap:12px}
+.exp-stat-ico{width:42px;height:42px;border-radius:10px;display:grid;place-items:center;background:#fff;border:1px solid var(--line);flex-shrink:0}
+.exp-stat-info small{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase}
+.exp-stat-info strong{display:block;font-size:18px;font-weight:900;margin-top:2px}
+
+.exp-form-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:600px){.exp-form-grid{grid-template-columns:1fr}}
+
+.exp-cards-list{display:flex;flex-direction:column;gap:9px}
+.exp-item-card{background:#f8fafd;border:1px solid var(--line);border-radius:11px;padding:12px 14px;display:flex;flex-direction:column;gap:6px}
+.exp-item-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.exp-item-title{font-size:14px;font-weight:800;color:var(--ink);line-height:1.3}
+.exp-item-amt{font-size:16px;font-weight:900;color:var(--red);white-space:nowrap}
+.exp-item-meta{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--muted);flex-wrap:wrap;gap:6px}
+.exp-item-mode{display:inline-flex;align-items:center;gap:4px;background:#eef2ff;color:#2457d6;font-weight:800;font-size:11px;padding:3px 8px;border-radius:6px}
+.exp-del-btn{border:0;color:#c43c3c;cursor:pointer;display:inline-flex;align-items:center;font-size:11px;font-weight:800;padding:4px 6px;border-radius:6px;background:var(--rlt)}
+.exp-desktop-table{display:none}
+
+/* DIALOGS */
+.ov{position:fixed;inset:0;background:#000c;z-index:200;display:none;align-items:flex-end;justify-content:center}
+.ov.open{display:flex}
+.dlg,.det-dlg{background:#fff;border-radius:20px 20px 0 0;width:100%;max-width:520px;max-height:92svh;display:flex;flex-direction:column;overflow:hidden;animation:up .2s ease}
+@keyframes up{from{transform:translateY(60px);opacity:.5}to{transform:translateY(0);opacity:1}}
+.dlg-hd{background:linear-gradient(135deg,#0d1b35,#1e3a8a);color:#fff;padding:15px 18px;display:flex;justify-content:space-between;align-items:center}
+.dlg-hd h3{font-size:16px;font-weight:800;display:flex;align-items:center;gap:6px}
+.dlg-x{background:#fff2;border:0;color:#fff;width:32px;height:32px;border-radius:8px;cursor:pointer;display:grid;place-items:center}
+.dlg-body{padding:16px;overflow-y:auto;flex:1}
+.dlg-foot{padding:12px 16px;border-top:1px solid var(--line);background:#f8fafd}
+
+.det-body{padding:16px;overflow-y:auto;flex:1;display:flex;flex-direction:column;gap:8px}
+.d-row{display:flex;justify-content:space-between;align-items:flex-start;padding:10px 12px;border:1px solid var(--line);border-radius:9px;background:#f9fbfe;gap:12px}
+.d-row.highlight{background:var(--blt);border-color:#bed3fc}
+.d-row.due-row{background:var(--rlt);border-color:#ffcccc}
+.d-row.paid-row{background:var(--glt);border-color:#b9e7ce}
+.d-row.disc-row{background:var(--alt);border-color:#fcd34d}
+.d-lbl{font-size:13px;font-weight:700;color:var(--muted);min-width:115px}
+.d-val{font-size:13px;font-weight:700;color:var(--ink);text-align:right}
+
+.det-repay-box{background:#fff;border:1.5px solid var(--line);border-radius:10px;padding:12px;margin-top:6px;display:flex;flex-direction:column;gap:8px}
+.calc-box{background:#f0f5ff;border:1.5px solid #b6c9ff;border-radius:12px;padding:14px;margin-bottom:14px}
+.calc-items{margin-bottom:10px;padding-bottom:10px;border-bottom:1.5px solid #c0d0f0}
+.cir{display:flex;justify-content:space-between;font-size:12px;padding:2px 0;color:var(--muted)}
+.cr{display:flex;justify-content:space-between;font-size:13px;padding:3px 0}
+.cr.big{font-size:18px;font-weight:800;border-top:1.5px solid #c0d0f0;margin-top:8px;padding-top:8px}
+.cg{color:var(--green);font-weight:700}
+.cred{color:var(--red);font-weight:800}
+
+/* SHARE CHOICE MODAL STYLES */
+.share-choice-grid{display:flex;flex-direction:column;gap:10px;margin-top:10px}
+.share-opt-btn{
+  display:flex;align-items:center;gap:12px;padding:14px 16px;border-radius:12px;
+  border:1.5px solid var(--line);background:#fff;font-size:14px;font-weight:800;
+  color:var(--ink);cursor:pointer;transition:all .15s;text-align:left;
+}
+.share-opt-btn:active{transform:scale(0.97)}
+.share-opt-btn.wa{border-color:#25d366;background:#f0fdf4;color:#15803d}
+.share-opt-btn.wab{border-color:#128c7e;background:#e6f9f5;color:#0f766e}
+.share-opt-btn.sms{border-color:#3b82f6;background:#eff6ff;color:#1d4ed8}
+.share-opt-btn .ms{font-size:24px}
+
+.field{display:flex;flex-direction:column;gap:4px;margin-bottom:10px}
+.lbl{font-size:11px;font-weight:700;color:#4d5a70}
+input,select{width:100%;padding:12px 13px;border:1.5px solid #d6deea;border-radius:9px;background:#fff;color:var(--ink);font:14px inherit}
+input:focus,select:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px #2457d612}
+
+.tbl-tools{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:10px}
+.tbl-tools input{flex:1;min-width:120px}
+.tbl-wrap{overflow:auto;border:1px solid var(--line);border-radius:9px}
+table{width:100%;border-collapse:collapse;background:#fff}
+th,td{text-align:left;padding:9px 11px;border-bottom:1px solid var(--line);font-size:12px;white-space:nowrap}
+th{background:#f6f8fc;color:#536078;font-weight:700;font-size:11px}
+.pill{display:inline-flex;padding:3px 8px;border-radius:99px;font-size:10px;font-weight:800}
+.pill.ok{background:var(--glt);color:var(--green)}
+.pill.due{background:var(--rlt);color:var(--red)}
+.pill.par{background:var(--alt);color:var(--amber)}
+
+.filter-presets{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:12px;scrollbar-width:none}
+.f-btn{
+  background:#fff;border:1.5px solid var(--line);color:var(--ink);
+  border-radius:8px;padding:8px 12px;font:700 12px inherit;cursor:pointer;
+  white-space:nowrap;display:inline-flex;align-items:center;gap:4px;
+}
+.f-btn.active{background:var(--blue);color:#fff;border-color:var(--blue)}
+.date-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
+.rep-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:16px}
+.r-card{background:#f7f9fd;border:1px solid var(--line);border-radius:10px;padding:12px}
+.r-card small{font-size:10px;color:var(--muted);font-weight:700;text-transform:uppercase}
+.r-card strong{display:block;font-size:16px;font-weight:800;margin-top:4px}
+
+.g2{display:grid;grid-template-columns:1fr;gap:14px;align-items:start}
+.svc-list{display:flex;flex-direction:column;gap:6px;max-height:340px;overflow-y:auto}
+.svc-row{display:flex;align-items:center;gap:8px;padding:8px 10px;background:#f7f9fd;border:1px solid var(--line);border-radius:8px}
+.svc-row-n{flex:1;font-size:13px;font-weight:700}
+.svc-row-p{width:65px;padding:6px 7px;border:1.5px solid var(--line);border-radius:7px;font:700 12px inherit;text-align:center}
+.svc-row-d{background:var(--rlt);color:var(--red);border:0;border-radius:7px;width:28px;height:28px;cursor:pointer;display:grid;place-items:center}
+.add-row{display:grid;grid-template-columns:1fr 75px auto;gap:7px;margin-top:10px;align-items:end}
+
+.btn{font:700 13px/1 inherit;cursor:pointer;border:0;border-radius:9px;padding:10px 15px;min-height:38px;display:inline-flex;align-items:center;justify-content:center;gap:5px}
+.btn-p{background:var(--blue);color:#fff}
+.btn-s{background:var(--blt);color:#2249a2}
+.btn-g{background:var(--glt);color:var(--green)}
+.btn-d{background:var(--rlt);color:var(--red)}
+.btn-a{background:var(--alt);color:var(--amber)}
+.btn-sm{padding:6px 11px;font-size:12px;min-height:auto}
+.w100{width:100%}
+
+.toast{position:fixed;bottom:78px;left:50%;transform:translateX(-50%) translateY(8px);background:#14213d;color:#fff;padding:10px 18px;border-radius:9px;font-size:13px;font-weight:700;z-index:300;opacity:0;transition:all .22s;pointer-events:none;max-width:88vw;text-align:center}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.toast.ok{background:var(--green)}.toast.er{background:var(--red)}
+
+.mbar{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);display:flex;padding:5px 8px calc(8px + env(safe-area-inset-bottom, 8px));gap:3px;z-index:100;box-shadow:0 -2px 12px #14213d0e}
+.mbar button{flex:1;background:none;color:#637085;font-size:10px;font-weight:700;padding:5px 2px;min-height:48px;border-radius:8px;display:flex;flex-direction:column;align-items:center;gap:3px;border:0;cursor:pointer}
+.mbar button.active{background:var(--blt);color:var(--blue)}
+.mbar .ms{font-size:22px}
+.hint{font-size:12px;color:var(--muted);line-height:1.7}
+.empty{text-align:center;color:var(--muted);padding:18px;font-size:13px}
+.uid-tag{font-family:monospace;font-size:9px;background:#f0f4fa;border:1px solid var(--line);padding:1px 4px;border-radius:4px;color:var(--muted)}
+.utr-tag{font-family:monospace;font-size:10px;background:#eef2ff;color:#3730a3;border:1px solid #c7d2fe;padding:2px 5px;border-radius:4px;display:inline-block}
+
+/* 💻 2. COMPUTER / PC ENHANCEMENT */
+@media(min-width: 900px){
+  .hdr{padding:16px 28px !important}
+  .wrap{max-width:1550px;padding:22px 28px 30px}
+  .mbar{display:none !important}
+  .hdr-in{max-width:1550px}
+  .brand h1{font-size:22px}
+  .brand p{font-size:13px}
+  .logo{width:50px;height:50px;font-size:24px;border-radius:12px}
+
+  .tabs{gap:12px;margin-bottom:22px}
+  .tab{padding:14px 22px;font-size:15px;border-radius:12px}
+  .tab .ms{font-size:20px}
+
+  .tbl-tools{gap:12px;margin-bottom:14px}
+  .tbl-tools input{padding:13px 16px;font-size:14px;border-radius:10px}
+  .tbl-tools .btn{padding:11px 18px;font-size:14px;border-radius:10px}
+
+  .home-grid{grid-template-columns:1.2fr 0.8fr;gap:24px}
+  .search-wrap{padding:20px 20px 0}
+  .search-inp{padding:16px 50px;font-size:18px;border-radius:12px}
+  .s-ico{font-size:24px;left:18px}
+  .drop{margin:10px 20px 0}
+  .di{padding:15px 20px}
+  .di-n{font-size:16px}
+  .di-p{font-size:16px}
+
+  .cart-wrap{padding:18px 20px}
+  .cart-title-lbl{font-size:14px}
+  .ci{padding:14px 16px;gap:10px;margin-bottom:12px;border-radius:12px}
+  .ci-name{font-size:16px}
+  .ci-pr{width:75px;padding:7px 8px;font-size:15px}
+  .qbb{width:34px;height:34px;font-size:20px;border-radius:8px}
+  .qbn{font-size:16px;min-width:28px}
+  .ci-sub{font-size:17px}
+
+  .bill-foot{padding:18px 20px}
+  .disc-box{padding:12px 14px}
+  .tot-val{font-size:36px}
+  .pay-btn-grid{gap:12px}
+  .pay-act-btn{padding:18px 10px;font-size:17px;border-radius:12px}
+  .pay-act-btn .ms{font-size:22px}
+
+  .qstats{gap:12px;margin-bottom:18px}
+  .qs-box{padding:14px 10px;border-radius:12px}
+  .qs-val{font-size:24px;margin-top:4px}
+
+  .panel{padding:20px;border-radius:16px;margin-bottom:18px}
+  .ptitle{font-size:18px;margin-bottom:16px}
+  .g2{grid-template-columns:1fr 1fr;gap:20px}
+
+  .exp-cards-list{display:none}
+  .exp-desktop-table{display:block}
+  th,td{padding:13px 15px;font-size:14px}
+  th{font-size:13px}
+
+  .rep-grid{grid-template-columns:repeat(4,1fr);gap:14px}
+  .r-card{padding:16px}
+  .r-card strong{font-size:22px}
+  .btn{padding:13px 20px;font-size:15px;min-height:44px}
+  .btn-sm{padding:8px 14px;font-size:13px}
+  input,select{padding:13px 15px;font-size:15px}
+  .ov{align-items:center}
+  .dlg,.det-dlg{border-radius:16px;max-height:86vh}
 }
 
-* { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-body { background: var(--bg); color: var(--t1); font-family: 'Plus Jakarta Sans', sans-serif; min-height: 100vh; overflow-x: hidden; }
-
-/* Scrollbar */
-::-webkit-scrollbar { width: 6px; }
-::-webkit-scrollbar-track { background: transparent; }
-::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 10px; }
-
-/* ══ SIDEBAR (PC) ══ */
-.sidebar { position: fixed; left: 0; top: 0; bottom: 0; width: var(--sw); background: var(--white); border-right: 1px solid var(--border); display: flex; flex-direction: column; z-index: 90; box-shadow: var(--sh1); }
-.sb-brand { padding: 24px 20px; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 14px; }
-.sb-logo { width: 48px; height: 48px; border-radius: 14px; background: linear-gradient(135deg, var(--blue), #1e40af); display: flex; align-items: center; justify-content: center; font-size: 24px; box-shadow: 0 6px 16px rgba(37,99,235,.28); flex-shrink: 0; }
-.sb-title { font-size: 17px; font-weight: 800; color: var(--t1); }
-.sb-sub { font-size: 12px; color: var(--t4); font-weight: 600; margin-top: 2px; }
-.sb-clock { padding: 16px 20px; border-bottom: 1px solid var(--border); background: var(--blue-xl); }
-.sb-time { font-family: 'JetBrains Mono', monospace; font-size: 24px; font-weight: 800; color: var(--blue); letter-spacing: -1px; }
-.sb-date { font-size: 12px; color: var(--t4); font-weight: 600; margin-top: 4px; }
-.sb-nav { flex: 1; padding: 16px 12px; overflow-y: auto; }
-.sb-btn { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-radius: var(--r3); cursor: pointer; transition: all .2s; color: var(--t3); font-size: 15px; font-weight: 600; border: none; background: transparent; width: 100%; text-align: left; margin-bottom: 4px; font-family: inherit;}
-.sb-btn .si { font-size: 20px; width: 24px; text-align: center; }
-.sb-btn:hover { background: var(--bg); color: var(--t1); }
-.sb-btn.on { background: var(--blue-xl); color: var(--blue); }
-
-/* ══ TOPBAR (Mobile) ══ */
-.topbar { display: none; background: var(--white); border-bottom: 1px solid var(--border); padding: 0 16px; height: 60px; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 80; box-shadow: 0 1px 2px rgba(0,0,0,0.03); }
-.tb-brand { display: flex; align-items: center; gap: 12px; }
-.tb-logo { width: 36px; height: 36px; border-radius: 10px; background: linear-gradient(135deg, var(--blue), #1e40af); display: flex; align-items: center; justify-content: center; font-size: 18px; }
-.tb-title { font-size: 18px; font-weight: 800; color: #991b1b; }
-.menu-btn { width: 40px; height: 40px; border-radius: 10px; border: none; background: transparent; font-size: 24px; cursor: pointer; display: flex; align-items: center; justify-content: center; color: var(--t1); }
-
-/* ══ BOTTOM NAV (Mobile) ══ */
-.bnav { display: none; position: fixed; bottom: 0; left: 0; right: 0; height: var(--bnav); background: var(--white); border-top: 1px solid var(--border); z-index: 95; padding-bottom: env(safe-area-inset-bottom); box-shadow: 0 -4px 10px rgba(0,0,0,0.03); }
-.bnav-row { display: flex; height: 100%; align-items: stretch; }
-.bni { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; border: none; background: transparent; cursor: pointer; font-family: inherit; transition: all .2s; position: relative; }
-.bni::after { content: ''; position: absolute; top: 0; left: 30%; right: 30%; height: 3px; border-radius: 0 0 4px 4px; background: var(--blue); transform: scaleX(0); transition: transform .3s; }
-.bni.on::after { transform: scaleX(1); }
-.bni-ico { font-size: 22px; transition: transform .3s; opacity: 0.6; filter: grayscale(1); }
-.bni.on .bni-ico { transform: scale(1.15) translateY(-2px); opacity: 1; filter: grayscale(0); }
-.bni-lbl { font-size: 11px; font-weight: 700; color: var(--t4); }
-.bni.on .bni-lbl { color: var(--blue); }
-
-/* ══ MAIN ══ */
-.main { margin-left: var(--sw); min-height: 100vh; }
-.pg { display: none; animation: fadeIn .3s ease; }
-.pg.on { display: block; }
-@keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
-.wrap { max-width: 900px; margin: 0 auto; padding: 24px 20px 80px; }
-
-/* ══ CARDS & INPUTS ══ */
-.ph { margin-bottom: 24px; display: flex; align-items: center; gap: 8px; }
-.ph-title { font-size: 26px; font-weight: 900; color: var(--t1); letter-spacing: -0.5px; }
-.card { background: var(--white); border: 1px solid var(--border); border-radius: var(--r); padding: 24px; margin-bottom: 24px; box-shadow: var(--sh1); }
-.card-title { display: flex; align-items: center; gap: 8px; font-size: 16px; font-weight: 800; color: var(--t2); margin-bottom: 20px; }
-
-.lbl { display: block; font-size: 11px; font-weight: 800; color: var(--t4); text-transform: uppercase; margin-bottom: 8px; letter-spacing: 0.5px; }
-.svc-inp, .svc-sel { width: 100%; padding: 14px; border: 1.5px solid var(--border2); border-radius: 12px; background: var(--bg); font-family: inherit; font-size: 15px; font-weight: 600; outline: none; transition: all .2s; color: var(--t1); }
-.svc-inp:focus, .svc-sel:focus { border-color: var(--blue); background: var(--white); box-shadow: 0 0 0 4px var(--blue-l); }
-.g2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-
-.btn-save { width: 100%; padding: 16px; margin-top: 24px; border: none; border-radius: 12px; background: linear-gradient(135deg, var(--blue), #1e40af); color: #fff; font-size: 16px; font-weight: 800; cursor: pointer; box-shadow: 0 8px 20px rgba(37,99,235,.25); transition: all 0.2s; }
-.btn-save:active { transform: scale(0.98); }
-
-/* ══ SERVICES ROWS IN ENTRY ══ */
-.svc-line { background: var(--white); border: 1.5px solid var(--border); border-radius: 16px; padding: 18px; margin-bottom: 16px; box-shadow: 0 2px 4px rgba(0,0,0,0.02); }
-.svc-line-hd { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; border-bottom: 1px dashed var(--border); padding-bottom: 10px; }
-.svc-line-hd-title { font-size: 14px; font-weight: 800; color: var(--blue-d); }
-.btn-del-text { background: transparent; border: none; color: var(--red); font-weight: 800; font-size: 13px; cursor: pointer; display: flex; align-items: center; gap: 4px; padding: 4px 8px; border-radius: 8px; transition: 0.2s; }
-.btn-del-text:active { background: var(--red-l); }
-.svc-line-body { display: flex; flex-direction: column; gap: 14px; }
-.svc-line-row-dual { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
-.inp-grp { display: flex; flex-direction: column; gap: 6px; }
-.inp-grp-label { font-size: 11px; font-weight: 800; color: var(--t4); text-transform: uppercase; }
-
-.btn-add-svc { width: 100%; padding: 14px; background: transparent; border: 1.5px dashed var(--blue); color: var(--blue); font-size: 15px; font-weight: 800; border-radius: 14px; cursor: pointer; transition: all 0.2s; }
-.btn-add-svc:hover { background: var(--blue-xl); }
-
-/* CUSTOM SEARCHABLE DROPDOWN CSS */
-.search-container { position: relative; display: flex; align-items: center; }
-.search-arrow { position: absolute; right: 14px; font-size: 12px; color: var(--t4); pointer-events: none; }
-.svc-list { position: absolute; top: calc(100% + 4px); left: 0; right: 0; background: var(--white); border: 1px solid var(--border); border-radius: 12px; box-shadow: var(--sh3); z-index: 100; max-height: 250px; overflow-y: auto; }
-.svc-list-item { padding: 14px; border-bottom: 1px solid var(--bg); font-size: 14px; font-weight: 700; color: var(--t2); cursor: pointer; transition: 0.2s; display: flex; justify-content: space-between; align-items: center; }
-.svc-list-item:last-child { border-bottom: none; }
-.svc-list-item:hover { background: var(--blue-xl); color: var(--blue); }
-.svc-list-item span { color: var(--green-txt); font-family: 'JetBrains Mono', monospace; font-weight: 800; }
-.svc-list-empty { padding: 14px; color: var(--t4); font-size: 13px; font-weight: 600; text-align: center; }
-
-/* ══ HISTORY & TODAY UI ══ */
-.mhdr { display: flex; align-items: center; justify-content: space-between; padding: 14px 20px; background: var(--white); border-radius: 16px; margin-top: 24px; margin-bottom: 12px; box-shadow: var(--sh1); border: 1px solid var(--border); }
-.mhn { font-size: 16px; font-weight: 900; color: #1e3a8a; }
-.mhdr-right { display: flex; align-items: center; gap: 12px; }
-.mhc { font-size: 14px; color: var(--blue); font-weight: 700; }
-.mht { font-family: 'JetBrains Mono', monospace; font-size: 15px; font-weight: 800; color: var(--green-txt); background: var(--white); padding: 4px 12px; border-radius: 20px; border: 1px solid var(--border); box-shadow: 0 2px 4px rgba(0,0,0,0.02); }
-
-.day-hdr { display: flex; justify-content: space-between; align-items: center; padding: 12px 4px; margin: 8px 0; border-bottom: 1.5px dashed var(--border2); }
-.day-date { font-size: 14px; font-weight: 800; color: var(--amber); }
-.day-tot { font-size: 15px; font-weight: 800; color: var(--green-txt); font-family: 'JetBrains Mono', monospace; }
-
-/* Record Item Card */
-.hlist { display: flex; flex-direction: column; gap: 14px; }
-.hitem { background: var(--white); border: 1px solid var(--border); border-radius: 16px; padding: 16px; display: flex; align-items: flex-start; gap: 16px; box-shadow: 0 2px 8px rgba(0,0,0,0.02); }
-.hico { width: 48px; height: 48px; border-radius: 50%; background: var(--green-l); border: 1.5px solid #d1fae5; display: flex; align-items: center; justify-content: center; font-size: 22px; flex-shrink: 0; }
-.hinf { flex: 1; min-width: 0; }
-.hi-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
-.hname { font-size: 16px; font-weight: 800; color: var(--t1); }
-.htot { font-family: 'JetBrains Mono', monospace; font-size: 18px; font-weight: 800; color: var(--green-txt); }
-
-.hi-meta { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
-.hi-meta-info { font-size: 13px; color: var(--t3); font-weight: 600; display: flex; align-items: center; gap: 6px; }
-.del-btn { display: flex; align-items: center; gap: 4px; background: var(--white); border: 1px solid var(--border2); color: var(--t3); font-size: 12px; font-weight: 700; padding: 6px 12px; border-radius: 20px; cursor: pointer; transition: all .2s; }
-.del-btn:active { background: var(--red-l); color: var(--red); border-color: var(--red); }
-
-/* Service List details in cards */
-.hi-svcs { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; }
-.hi-svc-row { display: flex; justify-content: space-between; align-items: center; font-size: 14px; font-weight: 600; }
-.hi-svc-row-name { color: var(--t3); }
-.hi-svc-row-price { color: var(--green-txt); font-family: 'JetBrains Mono', monospace; }
-.hi-discount { display: inline-block; color: var(--green-txt); font-size: 13px; font-weight: 700; margin-top: 6px; }
-
-/* Filters & PDF Row */
-.filter-wrap { display: flex; align-items: center; gap: 8px; background: var(--bg); padding: 6px; border-radius: 16px; border: 1px solid var(--border); margin-bottom: 24px; flex-wrap: wrap; }
-.fbtn-grp { display: flex; gap: 4px; flex: 1; min-width: 200px; }
-.fbtn { flex: 1; text-align: center; padding: 12px 10px; border-radius: 12px; border: 1.5px solid transparent; background: transparent; color: var(--t3); font-size: 13px; font-weight: 800; cursor: pointer; transition: all .2s; }
-.fbtn.on { background: var(--white); color: var(--blue); border-color: var(--border2); box-shadow: var(--sh1); }
-
-.month-picker-box { display: flex; align-items: center; gap: 8px; background: var(--white); border: 1.5px solid var(--border2); border-radius: 12px; padding: 0 14px; height: 44px; position: relative; overflow: hidden; box-shadow: 0 1px 2px rgba(0,0,0,0.02); }
-.month-picker-box input { border: none; outline: none; font-family: inherit; font-size: 14px; font-weight: 800; color: var(--t1); background: transparent; cursor: pointer; }
-
-.pdf-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-.pdf-btn { padding: 14px; border-radius: 12px; font-size: 14px; font-weight: 800; cursor: pointer; text-align: center; border: none; transition: all 0.2s; display: flex; align-items: center; justify-content: center; gap: 8px; }
-.pdf-btn:active { transform: scale(0.98); }
-
-/* DRAWER */
-.drw-bg { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.5); backdrop-filter: blur(2px); z-index: 150; }
-.drw-bg.open { display: block; }
-.drw { position: fixed; left: 0; top: 0; bottom: 0; width: 280px; background: var(--white); z-index: 160; transform: translateX(-100%); transition: transform .3s cubic-bezier(0.4, 0, 0.2, 1); box-shadow: var(--sh3); }
-.drw.open { transform: translateX(0); }
-
-/* Service Management Items */
-.svc-item { background: var(--white); border: 1px solid var(--border); border-radius: 16px; padding: 16px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 1px 3px rgba(0,0,0,0.02); }
-.svc-item-name { font-weight: 800; font-size: 16px; color: var(--t1); }
-.svc-item-rate { color: var(--green-txt); font-weight: 700; font-size: 14px; margin-top: 4px; font-family: 'JetBrains Mono', monospace; }
-
-@media(max-width: 768px) {
-  .sidebar { display: none !important; }
-  .topbar { display: flex; }
-  .bnav { display: block; }
-  .main { margin-left: 0; padding-bottom: calc(var(--bnav) + 10px); }
-  .g2 { grid-template-columns: 1fr; }
-  .mhdr { padding: 14px 16px; }
-  .card { padding: 20px; border-radius: 16px; }
+/* ========================================================================= */
+/* 🖨️ PERFECT A4 SIZE PRINT & PDF STYLING                                   */
+/* ========================================================================= */
+#printArea{display:none}
+@media print{
+  @page{
+    size:A4 portrait;
+    margin:12mm 10mm;
+  }
+  html,body{
+    width:210mm !important;
+    background:#fff !important;
+    color:#000 !important;
+    font-size:10pt !important;
+    margin:0 !important;
+    padding:0 !important;
+  }
+  body > *:not(#printArea){display:none !important}
+  #printArea{
+    display:block !important;
+    width:100% !important;
+    padding:0 !important;
+  }
+  .print-header{
+    text-align:center;
+    border-bottom:2.5px solid #0f172a;
+    padding-bottom:10px;
+    margin-bottom:14px;
+  }
+  .print-header h1{font-size:18pt;font-weight:900;margin-bottom:3px;letter-spacing:-0.3px}
+  .print-header p{font-size:10pt;color:#334155}
+  .print-meta{
+    display:flex;justify-content:space-between;
+    font-size:9.5pt;font-weight:bold;margin-bottom:14px;
+    border-bottom:1px dashed #94a3b8;padding-bottom:6px;
+  }
+  .print-grid{
+    display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:16px;
+  }
+  .print-box{
+    border:1.5px solid #334155;padding:8px 6px;text-align:center;border-radius:6px;
+  }
+  .print-box small{font-size:8pt;text-transform:uppercase;display:block;color:#475569;font-weight:bold}
+  .print-box strong{font-size:12.5pt;display:block;margin-top:3px;color:#0f172a}
+  .print-sec-title{
+    font-size:11pt;font-weight:900;margin:14px 0 6px;
+    border-left:4px solid #0f172a;padding-left:8px;text-transform:uppercase;
+  }
+  .print-table{
+    width:100%;border-collapse:collapse;margin-top:6px;margin-bottom:14px;page-break-inside:auto;
+  }
+  .print-table tr{page-break-inside:avoid;page-break-after:auto}
+  .print-table th,.print-table td{
+    border:1px solid #334155;padding:6px 8px;font-size:9pt;text-align:left;
+  }
+  .print-table th{
+    background:#e2e8f0 !important;color:#0f172a !important;font-weight:900;
+    -webkit-print-color-adjust:exact;print-color-adjust:exact;
+  }
+  .print-footer{
+    text-align:center;font-size:8.5pt;color:#64748b;margin-top:24px;
+    border-top:1px dashed #94a3b8;padding-top:8px;
+  }
 }
-
-.toast { position: fixed; bottom: 100px; left: 50%; transform: translateX(-50%) translateY(40px); background: #1e293b; color: #fff; padding: 14px 24px; border-radius: 30px; font-size: 14px; font-weight: 700; box-shadow: var(--sh3); z-index: 999; opacity: 0; transition: all .3s; pointer-events: none; }
-.toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
-.empty { padding: 40px; text-align: center; color: var(--t4); font-size: 15px; font-weight: 600; }
 </style>
 </head>
 <body>
 
-<!-- TOPBAR (Mobile) -->
-<div class="topbar">
-  <div class="tb-brand">
-    <div class="tb-logo">💻</div>
-    <div class="tb-title">Cyber Cafe Pro</div>
+<!-- CLEAN HEADER -->
+<header class="hdr">
+<div class="hdr-in">
+  <div class="brand">
+    <div class="logo">अ</div>
+    <div>
+      <h1 id="shopTitle">Arpana Jan Seva Kendra</h1>
+      <p id="shopSub">CSC • Cyber Cafe • Shop Register</p>
+    </div>
   </div>
-  <button class="menu-btn" onclick="openDrw()">≡</button>
-</div>
-
-<!-- DRAWER (Mobile) -->
-<div class="drw-bg" id="drwBg" onclick="closeDrw()"></div>
-<div class="drw" id="drw">
-  <div class="sb-brand">
-    <div class="sb-logo">💻</div>
-    <div><div class="sb-title">Cyber Cafe Pro</div><div class="sb-sub">Manager</div></div>
-  </div>
-  <div class="sb-nav">
-    <button class="sb-btn on" onclick="goTab('entry',this);closeDrw()" data-tab="entry"><span class="si">📝</span> New Entry</button>
-    <button class="sb-btn" onclick="goTab('today',this);closeDrw()" data-tab="today"><span class="si">📊</span> Today's Report</button>
-    <button class="sb-btn" onclick="goTab('history',this);closeDrw()" data-tab="history"><span class="si">🗂️</span> History</button>
-    <button class="sb-btn" onclick="goTab('services',this);closeDrw()" data-tab="services"><span class="si">⚙️</span> Services</button>
+  <div class="hdr-r">
+    <div class="hdr-meta">
+      <div id="todayLbl"></div>
+      <div style="font-family:monospace;color:#93c5fd;font-size:10px">
+        <span class="net-dot online" id="netDot" title="Sync Status"></span>
+        <span id="sidLbl"></span>
+      </div>
+    </div>
   </div>
 </div>
+</header>
 
-<!-- SIDEBAR (PC) -->
-<div class="sidebar">
-  <div class="sb-brand">
-    <div class="sb-logo">💻</div>
-    <div><div class="sb-title">Cyber Cafe Pro</div><div class="sb-sub">Business Manager</div></div>
-  </div>
-  <div class="sb-clock">
-    <div class="sb-time" id="clk">--:--</div>
-    <div class="sb-date" id="cdt">--</div>
-  </div>
-  <div class="sb-nav">
-    <button class="sb-btn on" onclick="goTab('entry',this)" data-tab="entry"><span class="si">📝</span> New Entry</button>
-    <button class="sb-btn" onclick="goTab('today',this)" data-tab="today"><span class="si">📊</span> Today's Report</button>
-    <button class="sb-btn" onclick="goTab('history',this)" data-tab="history"><span class="si">🗂️</span> History Data</button>
-    <button class="sb-btn" onclick="goTab('services',this)" data-tab="services"><span class="si">⚙️</span> Services</button>
-  </div>
-</div>
+<div class="toast" id="toast"></div>
+<div id="printArea"></div>
 
-<!-- MAIN -->
-<div class="main">
+<main class="wrap">
+<!-- TOP TABS -->
+<nav class="tabs">
+  <button class="tab active" data-tab="home"><span class="ms">point_of_sale</span> Home</button>
+  <button class="tab" data-tab="records"><span class="ms">receipt_long</span> Register</button>
+  <button class="tab" data-tab="expenses"><span class="ms">payments</span> Expenses</button>
+  <button class="tab" data-tab="reports"><span class="ms">bar_chart</span> Reports</button>
+  <button class="tab" data-tab="settings"><span class="ms">settings</span> Settings</button>
+</nav>
 
-<!-- ░░ 1. ENTRY PAGE ░░ -->
-<div id="pg-entry" class="pg on">
-<div class="wrap">
-  <div class="ph"><div class="ph-title">New Entry ✍️</div></div>
+<!-- ================= SECTION: HOME ================= -->
+<section id="home" class="active">
+<div class="home-grid">
+  <div class="bill-card">
+    <div class="search-wrap">
+      <div class="search-box">
+        <span class="ms s-ico">search</span>
+        <input class="search-inp" id="svcIn" type="text" placeholder="Type service... (Photo, PAN, Aadhaar)" autocomplete="off">
+        <button class="s-clr" id="sClr"><span class="ms" style="font-size:16px">close</span></button>
+      </div>
+    </div>
+    <div class="drop" id="svcDrop"></div>
+    
+    <div class="cart-wrap">
+      <div id="cartWrap"><div class="cart-empty">Type and select a service above</div></div>
+    </div>
 
-  <div class="card">
-    <div class="card-title">👤 Customer Details</div>
-    <div class="g2">
-      <div><span class="lbl">Customer Name</span><input type="text" id="cName" class="svc-inp" placeholder="Naam (Optional)"></div>
-      <div><span class="lbl">Mobile No.</span><input type="number" id="cMob" class="svc-inp" placeholder="Number (Optional)"></div>
+    <!-- CART FOOTER WITH QUICK DISCOUNT & PAYMENT BUTTONS -->
+    <div class="bill-foot">
+      <div class="disc-box" id="discBox" style="display:none">
+        <div class="disc-lbl">
+          <span class="ms" style="font-size:16px;color:var(--amber)">sell</span>
+          <span>Discount (छूट):</span>
+          <div class="disc-chips">
+            <button type="button" class="d-chip" onclick="setDisc(0)">₹0</button>
+            <button type="button" class="d-chip" onclick="setDisc(5)">₹5</button>
+            <button type="button" class="d-chip" onclick="setDisc(10)">₹10</button>
+            <button type="button" class="d-chip" onclick="setDisc(20)">₹20</button>
+          </div>
+        </div>
+        <div class="disc-inp-wrap">
+          <span style="font-size:12px;font-weight:700;color:var(--amber)">-₹</span>
+          <input type="number" id="cartDiscInp" min="0" step="1" value="0" oninput="onDiscInput(this.value)" class="disc-inp">
+        </div>
+      </div>
+
+      <div class="tot-sub-row" id="totSubRow" style="display:none">
+        <span>Items Total: <span id="subTotalVal">₹0</span></span>
+        <span style="color:var(--amber)">Discount: -<span id="discAmtLbl">₹0</span></span>
+      </div>
+
+      <div class="tot-row">
+        <span class="tot-lbl">Final Amount (Payable)</span>
+        <span class="tot-val" id="totalVal">₹0</span>
+      </div>
+
+      <div class="pay-btn-grid">
+        <button class="pay-act-btn btn-cash" id="btnCash" onclick="quickSave('Cash')" disabled>
+          <span class="ms">payments</span> Cash
+        </button>
+        <button class="pay-act-btn btn-upi" id="btnUpi" onclick="quickSave('UPI')" disabled>
+          <span class="ms">qr_code_2</span> UPI
+        </button>
+        <button class="pay-act-btn btn-udhar" id="btnUdhar" onclick="openUdharDlg()" disabled>
+          <span class="ms">pending_actions</span> Udhar
+        </button>
+      </div>
     </div>
   </div>
 
-  <div class="card">
-    <div class="card-title">🛒 Services</div>
-    
-    <!-- Services List Inject Hoga Yaha -->
-    <div id="svcLines"></div>
-    
-    <button type="button" class="btn-add-svc" onclick="addLine()">➕ Aur Service Jodein</button>
+  <div>
+    <div class="qstats">
+      <div class="qs-box"><div class="qs-lbl">Sales</div><div class="qs-val" id="qS" style="color:var(--blue)">₹0</div></div>
+      <div class="qs-box"><div class="qs-lbl">Received</div><div class="qs-val" id="qR" style="color:var(--green)">₹0</div></div>
+      <div class="qs-box"><div class="qs-lbl">Due</div><div class="qs-val" id="qD" style="color:var(--red)">₹0</div></div>
+      <div class="qs-box"><div class="qs-lbl">Expense</div><div class="qs-val" id="qE" style="color:var(--amber)">₹0</div></div>
+    </div>
 
-    <div class="g2" style="margin-top:24px;">
-      <div>
-        <span class="lbl">Discount Dena Hai? (₹)</span>
-        <input type="number" id="disc" class="svc-inp" placeholder="₹ 0" min="0" oninput="calcTotal()">
+    <div class="panel">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+        <div class="ptitle" style="margin-bottom:0">
+          <span class="ms">schedule</span> Recent Entries
+        </div>
+        <button class="btn btn-s btn-sm" onclick="go('records')">
+          View All <span class="ms" style="font-size:15px">arrow_forward</span>
+        </button>
       </div>
-      <div>
+      <div id="recListH"></div>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- ================= SECTION: REGISTER ================= -->
+<section id="records">
+<div class="panel">
+  <div class="ptitle"><span class="ms">receipt_long</span> Transaction Register</div>
+  <div class="tbl-tools">
+    <input id="recQ" placeholder="Search name / UID / mobile..." oninput="renderRec()">
+    <input id="recFrom" type="date" onchange="renderRec()">
+    <input id="recTo" type="date" onchange="renderRec()">
+    <button class="btn btn-s btn-sm" onclick="clrRec()"><span class="ms">restart_alt</span> Reset</button>
+    <button class="btn btn-p btn-sm" onclick="printRegisterPDF()"><span class="ms">print</span> Print A4 PDF</button>
+  </div>
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>UID</th><th>Date</th><th>Customer</th><th>Services</th><th>Total</th><th>Paid</th><th>Due</th><th>Status</th><th></th></tr></thead>
+      <tbody id="recBody"></tbody>
+    </table>
+  </div>
+  <div id="recSum" class="hint" style="margin-top:7px"></div>
+</div>
+</section>
+
+<!-- ================= SECTION: EXPENSES ================= -->
+<section id="expenses">
+<div class="exp-stats-grid">
+  <div class="exp-stat-card">
+    <div class="exp-stat-ico" style="color:var(--amber)"><span class="ms">calendar_month</span></div>
+    <div class="exp-stat-info">
+      <small>This Month</small>
+      <strong id="expMon" style="color:var(--amber)">₹0</strong>
+    </div>
+  </div>
+  <div class="exp-stat-card">
+    <div class="exp-stat-ico" style="color:var(--red)"><span class="ms">account_balance_wallet</span></div>
+    <div class="exp-stat-info">
+      <small>All Time</small>
+      <strong id="expAll" style="color:var(--red)">₹0</strong>
+    </div>
+  </div>
+</div>
+
+<div class="g2">
+  <div class="panel">
+    <div class="ptitle"><span class="ms">add_circle</span> Add New Expense</div>
+    <div class="exp-form-grid">
+      <div class="field"><span class="lbl">Date</span><input id="expD" type="date"></div>
+      <div class="field"><span class="lbl">Amount (₹) *</span><input id="expA" type="number" min=".01" step=".01" placeholder="e.g. 500"></div>
+    </div>
+    <div class="field"><span class="lbl">Description / Reason *</span><input id="expT" placeholder="Paper, Rent, Internet..."></div>
+    <div class="exp-form-grid">
+      <div class="field"><span class="lbl">Paid To (Receiver)</span><input id="expReceiver" placeholder="Landlord, Rahul..."></div>
+      <div class="field">
         <span class="lbl">Payment Mode</span>
-        <select id="payMode" class="svc-sel">
-          <option value="Cash">💵 Cash</option>
-          <option value="UPI">📲 UPI</option>
-          <option value="Card">💳 Card</option>
+        <select id="expM" onchange="toggleExpUtrField()">
+          <option value="Cash">Cash (नकद)</option>
+          <option value="UPI">UPI</option>
+          <option value="Bank">Bank</option>
         </select>
       </div>
     </div>
-
-    <div style="background:#eff6ff; border:2px dashed var(--blue-m); border-radius:16px; padding:20px; margin-top:24px; text-align:center;">
-      <div style="font-size:13px; font-weight:800; color:var(--blue); text-transform:uppercase; letter-spacing:0.5px;">Grand Total</div>
-      <div style="font-family:'JetBrains Mono', monospace; font-size:36px; font-weight:900; color:var(--blue); margin-top:4px;" id="totalDisp">₹0</div>
+    <div class="field" id="expUtrBox" style="display:none">
+      <span class="lbl">UTR / Transaction ID</span>
+      <input id="expUtr" placeholder="12-digit UTR number">
     </div>
+    <button class="btn btn-p w100" style="padding:13px;margin-top:6px" onclick="saveExp()">
+      <span class="ms">save</span> Save Expense
+    </button>
+  </div>
 
-    <button class="btn-save" onclick="saveEntry()">✅ Save Record</button>
+  <div class="panel">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap;gap:8px">
+      <div class="ptitle" style="margin-bottom:0"><span class="ms">history</span> Expense Statement</div>
+      <button class="btn btn-p btn-sm" onclick="printExpensePDF()"><span class="ms">print</span> Print A4 PDF</button>
+    </div>
+    <div class="exp-cards-list" id="expMobileList"></div>
+    <div class="tbl-wrap exp-desktop-table">
+      <table>
+        <thead><tr><th>Date</th><th>Description</th><th>Paid To</th><th>Mode & UTR</th><th>Amount</th><th></th></tr></thead>
+        <tbody id="expDesktopBody"></tbody>
+      </table>
+    </div>
   </div>
 </div>
+</section>
+
+<!-- ================= SECTION: REPORTS ================= -->
+<section id="reports">
+<div class="panel">
+  <div class="ptitle"><span class="ms">insights</span> Reports & Analytics</div>
+  <div class="filter-presets">
+    <button class="f-btn" id="fBtnToday" onclick="applyReportFilter('today')"><span class="ms">today</span> आज</button>
+    <button class="f-btn" id="fBtnYesterday" onclick="applyReportFilter('yesterday')"><span class="ms">history</span> कल</button>
+    <button class="f-btn active" id="fBtnThisMonth" onclick="applyReportFilter('thisMonth')"><span class="ms">calendar_month</span> इस महीने</button>
+    <button class="f-btn" id="fBtnLastMonth" onclick="applyReportFilter('lastMonth')"><span class="ms">fast_rewind</span> पिछला महीना</button>
+    <button class="f-btn" id="fBtnThisYear" onclick="applyReportFilter('thisYear')"><span class="ms">date_range</span> पूरा साल</button>
+  </div>
+
+  <div class="date-row">
+    <div><span class="lbl">From Date</span><input id="repFrom" type="date" onchange="onCustomDateChange()"></div>
+    <div><span class="lbl">To Date</span><input id="repTo" type="date" onchange="onCustomDateChange()"></div>
+  </div>
+
+  <div class="rep-grid" id="repCards"></div>
+  <button class="btn btn-p w100" style="padding:14px;font-size:15px;margin-top:4px" onclick="printReportPDF()">
+    <span class="ms">download</span> Download Full A4 PDF Statement
+  </button>
 </div>
 
-<!-- ░░ 2. TODAY PAGE ░░ -->
-<div id="pg-today" class="pg">
-<div class="wrap">
-  <div class="ph"><div class="ph-title">Today's Dashboard 📊</div></div>
-  
-  <div class="card" style="padding: 24px;">
-    <div style="display:flex; justify-content:space-between; align-items:center;">
-      <div>
-        <div style="font-size:13px; color:var(--t4); font-weight:800; margin-bottom:6px; text-transform:uppercase;">Aaj Ke Entries</div>
-        <div style="font-size:26px; font-weight:900; color:var(--blue);" id="tCnt">0 Bill</div>
+<div class="g2">
+  <div class="panel">
+    <div class="ptitle"><span class="ms">analytics</span> Service Revenue</div>
+    <div id="svcReport"></div>
+  </div>
+  <div class="panel">
+    <div class="ptitle"><span class="ms">cloud_sync</span> Backup & Data</div>
+    <div style="display:flex;flex-direction:column;gap:8px">
+      <button class="btn btn-s w100" onclick="backupJSON()"><span class="ms">download</span> Download Backup (JSON)</button>
+      <label class="btn btn-a w100" style="cursor:pointer">
+        <span class="ms">upload</span> Restore Backup File
+        <input id="restoreF" type="file" accept=".json" style="display:none">
+      </label>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- ================= SECTION: SETTINGS ================= -->
+<section id="settings">
+<div class="g2">
+  <div class="panel">
+    <div class="ptitle"><span class="ms">edit_note</span> Manage Services & Prices</div>
+    <p class="hint" style="margin-bottom:10px">Edit price directly or tap cross to remove.</p>
+    <div class="svc-list" id="svcManage"></div>
+    <div class="add-row">
+      <div><span class="lbl">Service Name</span><input id="newSvcName" placeholder="e.g. Voter ID" style="margin-top:3px"></div>
+      <div><span class="lbl">Price ₹</span><input id="newSvcPrice" type="number" min="0" step="1" placeholder="50" style="margin-top:3px"></div>
+      <button class="btn btn-p" style="align-self:flex-end" onclick="addSvc()"><span class="ms">add</span> Add</button>
+    </div>
+  </div>
+  <div>
+    <div class="panel" style="margin-bottom:14px">
+      <div class="ptitle"><span class="ms">storefront</span> Shop Info</div>
+      <div class="field"><span class="lbl">Shop Name</span><input id="setName"></div>
+      <div class="field"><span class="lbl">Tagline</span><input id="setSub"></div>
+      <button class="btn btn-p" onclick="saveSettings()"><span class="ms">check</span> Save Details</button>
+    </div>
+    <div class="panel">
+      <div class="ptitle" style="color:var(--red)"><span class="ms" style="color:var(--red)">warning</span> Reset Data</div>
+      <p class="hint" style="margin-bottom:8px">Take backup before deleting!</p>
+      <button class="btn btn-d" onclick="wipeData()"><span class="ms">delete_forever</span> Delete All Data</button>
+    </div>
+  </div>
+</div>
+</section>
+</main>
+
+<!-- BOTTOM BAR -->
+<div class="mbar">
+  <button class="active" data-tab="home"><span class="ms">point_of_sale</span>Home</button>
+  <button data-tab="records"><span class="ms">receipt_long</span>Register</button>
+  <button data-tab="expenses"><span class="ms">payments</span>Expense</button>
+  <button data-tab="reports"><span class="ms">bar_chart</span>Reports</button>
+  <button data-tab="settings"><span class="ms">settings</span>Settings</button>
+</div>
+
+<!-- UDHAR DIALOG -->
+<div class="ov" id="billOv">
+<div class="dlg">
+  <div class="dlg-hd">
+    <h3><span class="ms">pending_actions</span> Udhar (Credit) Bill</h3>
+    <button class="dlg-x" onclick="closeBill()"><span class="ms">close</span></button>
+  </div>
+  <div class="dlg-body">
+    <div class="calc-box">
+      <div class="calc-items" id="dlgItems"></div>
+      <div class="cr"><span>Items Total</span><span id="dlgSubTotal" style="font-weight:700">₹0</span></div>
+      <div class="cr" style="color:var(--amber)">
+        <span>Discount (छूट)</span>
+        <div style="display:flex;align-items:center;gap:4px">
+          <span>-₹</span>
+          <input id="dlgDisc" type="number" min="0" step="1" value="0" oninput="dlgCalc()" style="width:65px;padding:3px 6px;border-radius:6px;font-weight:800;text-align:center">
+        </div>
       </div>
-      <div style="text-align:right;">
-        <div style="font-size:13px; color:var(--t4); font-weight:800; margin-bottom:6px; text-transform:uppercase;">Aaj Ki Kamayi</div>
-        <div style="font-size:28px; font-weight:900; color:var(--green-txt); font-family:'JetBrains Mono', monospace;" id="tAmt">₹0</div>
+      <div class="cr" style="font-weight:800"><span>Final Bill</span><span id="dlgTotal">₹0</span></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0">
+        <div><span class="lbl">Advance / Paid (₹)</span><input id="dlgPaid" type="number" min="0" step="1" value="0" oninput="dlgCalc()" style="margin-top:3px"></div>
+        <div><span class="lbl">Mode</span><select id="dlgMode" style="margin-top:3px"><option>Cash</option><option>UPI</option></select></div>
       </div>
+      <div class="cr big"><span>Remaining Udhar</span><span class="cred" id="dlgDueLbl">₹0</span></div>
+    </div>
+    <div class="field"><span class="lbl">Customer Name *</span><input id="dlgCust" placeholder="Enter customer name"></div>
+    <div class="field"><span class="lbl">Mobile Number *</span><input id="dlgPhone" inputmode="numeric" maxlength="10" placeholder="10 digit mobile"></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+      <div class="field"><span class="lbl">Date</span><input id="dlgDate" type="date"></div>
+      <div class="field"><span class="lbl">Note</span><input id="dlgNote" placeholder="Optional"></div>
     </div>
   </div>
-
-  <div class="card">
-    <div class="card-title">🕐 Aaj Ke Records</div>
-    <div class="hlist" id="todayList"></div>
+  <div class="dlg-foot">
+    <button class="btn btn-d w100" id="btnSaveUdhar" style="padding:14px;font-size:15px;font-weight:800" onclick="saveUdharBill()">
+      <span class="ms">save</span> Save Udhar Entry
+    </button>
   </div>
 </div>
 </div>
 
-<!-- ░░ 3. HISTORY PAGE ░░ -->
-<div id="pg-history" class="pg">
-<div class="wrap">
-  <div class="ph"><div class="ph-title">History / Records 🗂️</div></div>
-  
-  <div class="card">
-    <div class="card-title">🔎 Filter & Download Report</div>
-    
-    <div class="filter-wrap">
-      <div class="fbtn-grp">
-        <button class="fbtn on" onclick="setF('all',this)">Sabhi Records</button>
-        <button class="fbtn" onclick="setF('month',this)">Is Mahine Ka</button>
-      </div>
-      <div class="month-picker-box">
-        <span style="font-size:18px;">🗓️</span>
-        <input type="month" id="monthPicker" onchange="filterByMonth(this.value)">
-      </div>
+<!-- DETAIL DIALOG -->
+<div class="ov" id="detOv">
+<div class="det-dlg">
+  <div class="dlg-hd">
+    <h3 id="detTitle"><span class="ms">receipt</span> Bill Detail</h3>
+    <button class="dlg-x" onclick="closeDet()"><span class="ms">close</span></button>
+  </div>
+  <div class="det-body" id="detBody"></div>
+  <div style="padding:12px 16px;border-top:1px solid var(--line);display:flex;gap:8px;justify-content:space-between;flex-shrink:0;flex-wrap:wrap">
+    <div style="display:flex;gap:8px">
+      <button class="btn btn-p btn-sm" id="detShareBtn" onclick="openShareOptions()"><span class="ms">share</span> Share Receipt</button>
+      <button class="btn btn-d btn-sm" id="detDelBtn"><span class="ms">delete</span> Delete</button>
     </div>
-    
-    <div class="pdf-row">
-      <button class="pdf-btn" style="background:var(--blue); color:#fff; box-shadow: 0 4px 12px rgba(37,99,235,0.25);" onclick="exportPDF()"><span>📑</span> Download PDF</button>
-      <button class="pdf-btn" style="background:var(--red-l); color:var(--red);" onclick="clearAll()"><span>🗑️</span> Data Clear</button>
+    <button class="btn btn-s btn-sm" onclick="closeDet()"><span class="ms">close</span> Close</button>
+  </div>
+</div>
+</div>
+
+<!-- 📲 3-OPTION SHARE CHOICE MODAL (WhatsApp, WhatsApp Business, SMS) -->
+<div class="ov" id="shareChoiceOv">
+<div class="dlg" style="max-width:400px">
+  <div class="dlg-hd">
+    <h3><span class="ms">send</span> Share Receipt</h3>
+    <button class="dlg-x" onclick="closeShareOptions()"><span class="ms">close</span></button>
+  </div>
+  <div class="dlg-body">
+    <p style="font-size:13px;color:var(--muted);margin-bottom:12px;font-weight:700">Choose how you want to send the receipt:</p>
+    <div class="share-choice-grid">
+      <button type="button" class="share-opt-btn wa" onclick="triggerShareOption('whatsapp')">
+        <span class="ms">chat</span>
+        <div>
+          <div>WhatsApp</div>
+          <small style="font-size:11px;font-weight:600;opacity:0.8">Send via regular WhatsApp</small>
+        </div>
+      </button>
+
+      <button type="button" class="share-opt-btn wab" onclick="triggerShareOption('whatsapp_business')">
+        <span class="ms">store</span>
+        <div>
+          <div>WhatsApp Business</div>
+          <small style="font-size:11px;font-weight:600;opacity:0.8">Send via WhatsApp Business</small>
+        </div>
+      </button>
+
+      <button type="button" class="share-opt-btn sms" onclick="triggerShareOption('sms')">
+        <span class="ms">sms</span>
+        <div>
+          <div>Normal SMS</div>
+          <small style="font-size:11px;font-weight:600;opacity:0.8">Send as text SMS (No internet needed)</small>
+        </div>
+      </button>
     </div>
   </div>
-
-  <div id="histView"></div>
 </div>
 </div>
 
-<!-- ░░ 4. SERVICES PAGE ░░ -->
-<div id="pg-services" class="pg">
-<div class="wrap">
-  <div class="ph"><div class="ph-title">Manage Services ⚙️</div></div>
-  
-  <div class="card">
-    <div class="card-title">➕ Nayi Service Jodein</div>
-    <div class="g2">
-      <div><span class="lbl">Service Ka Naam</span><input type="text" id="nSvcName" class="svc-inp" placeholder="Jaise: Lamination"></div>
-      <div><span class="lbl">Rate (₹)</span><input type="number" id="nSvcRate" class="svc-inp" placeholder="₹ Kitna?"></div>
-    </div>
-    <button class="btn-save" style="margin-top: 16px; background: linear-gradient(135deg, var(--green), #047857); box-shadow: 0 6px 16px rgba(5,150,105,.25);" onclick="addSvc()">✅ Service Save Karein</button>
-  </div>
-  
-  <div class="card">
-    <div class="card-title">📋 List of Services</div>
-    <div id="svcMgmtList"></div>
-  </div>
-</div>
-</div>
-
-</div>
-
-<!-- BOTTOM NAV -->
-<nav class="bnav">
-  <div class="bnav-row">
-    <button class="bni on" onclick="goTab('entry',this)" data-tab="entry"><div class="bni-ico">📝</div><div class="bni-lbl">Entry</div></button>
-    <button class="bni" onclick="goTab('today',this)" data-tab="today"><div class="bni-ico">📊</div><div class="bni-lbl">Today</div></button>
-    <button class="bni" onclick="goTab('history',this)" data-tab="history"><div class="bni-ico">🗂️</div><div class="bni-lbl">History</div></button>
-    <button class="bni" onclick="goTab('services',this)" data-tab="services"><div class="bni-ico">⚙️</div><div class="bni-lbl">Services</div></button>
-  </div>
-</nav>
-
-<div class="toast" id="toast"></div>
-
-<!-- 🔥 FIREBASE MODULE SCRIPT 🔥 -->
-<script type="module">
-import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
-import { getDatabase, ref, set, onValue, remove } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
-
+<script>
+// FIREBASE CONFIGURATION
 const firebaseConfig = {
   apiKey: "AIzaSyCvvA1VN0OjKgyZi1AnGuKAdcuLriW-yfQ",
   authDomain: "arpna-cyber-cafe.firebaseapp.com",
@@ -380,518 +783,1091 @@ const firebaseConfig = {
   measurementId: "G-0BEL8N110N"
 };
 
-// Initialize Firebase
-const app = initializeApp(firebaseConfig);
-const db = getDatabase(app);
+let db = null;
+let dbRef = null;
+let isSaving = false;
+let activeBillForShare = null;
 
-// ════ WINDOW BINDINGS (Taki HTML me buttons kaam karein) ════
-window.goTab = goTab;
-window.openDrw = openDrw;
-window.closeDrw = closeDrw;
-window.addLine = addLine;
-window.removeLine = removeLine;
-window.updateLineData = updateLineData;
-window.openSearch = openSearch;
-window.filterSearch = filterSearch;
-window.selectSvc = selectSvc;
-window.calcTotal = calcTotal;
-window.saveEntry = saveEntry;
-window.delEntry = delEntry;
-window.setF = setF;
-window.filterByMonth = filterByMonth;
-window.exportPDF = exportPDF;
-window.clearAll = clearAll;
-window.addSvc = addSvc;
-window.delSvc = delSvc;
+try {
+  firebase.initializeApp(firebaseConfig);
+  db = firebase.database();
+  dbRef = db.ref("shop_register/data");
+} catch(e) {}
 
-// Default Data
-const DEF_SVCS=[
-  {name:'Photocopy', rate:2},
-  {name:'Color Printout', rate:10},
-  {name:'Printout B&W', rate:10},
-  {name:'Lamination', rate:30}
-];
+const KEY='arpana_v8';
+const DEF={'Online Form':50,'Aadhaar / Help':20,'PAN Card':100,'Print Out':5,'Photo Copy':2,'Scan / Email':20,'Photo / Lamination':30,'Ticket Booking':50,'Mobile Recharge':20,'CSC Service':50,'Typing':30,'Ration Card':100,'Birth Certificate':100,'Income Certificate':100,'Caste Certificate':100,'Residence Proof':100};
+let D={entries:[],payments:[],expenses:[],prices:{...DEF},settings:{name:'Arpana Jan Seva Kendra',sub:'CSC • Cyber Cafe • Shop Register'},sid:'',pendingSync:false};
+let cart={};
+let cartDisc = 0;
 
-let svcs = [];
-let ents = [];
-let curFilt = 'all'; 
-let selectedMonthFilter = null; 
-let lines = []; 
-let lineIdCtr = 0;
+const $=id=>document.getElementById(id);
+const fmtD=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const today=()=>fmtD(new Date());
+const getYesterday=()=>{let d=new Date();d.setDate(d.getDate()-1);return fmtD(d)};
+const money=n=>'₹'+(+n||0).toLocaleString('en-IN',{maximumFractionDigits:2});
+const safe=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ruid=()=>Math.random().toString(36).slice(2,7).toUpperCase();
 
-// ════ FIREBASE REALTIME LISTENERS ════
+function toast(m,t=''){let el=$('toast');el.textContent=m;el.className='toast show '+(t||'');setTimeout(()=>el.className='toast',2600)}
 
-// 1. Services ka data DB se lao
-onValue(ref(db, 'services'), (snapshot) => {
-  const data = snapshot.val();
-  if (data) {
-    svcs = data;
-  } else {
-    // Agar DB khali hai to default save kardo
-    svcs = DEF_SVCS;
-    set(ref(db, 'services'), svcs); 
-  }
-  renderSvcMgmt();
-});
-
-// 2. Entries (Bills) ka data DB se lao
-onValue(ref(db, 'entries'), (snapshot) => {
-  const data = snapshot.val();
-  if (data) {
-    // Firebase objects ko array banakar time se sort kar rahe hain (New bill upar aayega)
-    ents = Object.values(data).sort((a, b) => b.id - a.id);
-  } else {
-    ents = [];
-  }
-  updateDash();
-  renderToday();
-  renderHistory();
-});
-
-
-// TABS NAVIGATION
-function goTab(t, btn){
-  document.querySelectorAll('.pg').forEach(p=>p.classList.remove('on'));
-  document.getElementById('pg-'+t).classList.add('on');
-  document.querySelectorAll('.sb-btn, .bni').forEach(b=>b.classList.remove('on'));
-  document.querySelectorAll(`[data-tab="${t}"]`).forEach(el=>el.classList.add('on'));
-  
-  if(t==='today') renderToday();
-  if(t==='history') renderHistory();
-  if(t==='services') renderSvcMgmt();
-  window.scrollTo(0,0);
+function setCloudStatus(st){
+  const dot = $('netDot');
+  if(dot) dot.className = 'net-dot ' + st;
 }
 
-function openDrw(){ document.getElementById('drwBg').classList.add('open'); document.getElementById('drw').classList.add('open'); }
-function closeDrw(){ document.getElementById('drwBg').classList.remove('open'); document.getElementById('drw').classList.remove('open'); }
-
-// ════ ENTRY LOGIC (EMPTY BY DEFAULT) ════
-function addLine(){
-  lines.push({id: ++lineIdCtr, svcName: '', qty: '', rate: ''});
-  renderLines(); calcTotal();
+function loadLocal(){
+  try{
+    let d=JSON.parse(localStorage.getItem(KEY));
+    if(d&&d.entries){
+      D={...D,...d};
+      if(!D.prices)D.prices={...DEF};
+      if(!D.payments)D.payments=[];
+      if(!D.expenses)D.expenses=[];
+      if(!D.sid)D.sid=ruid();
+    }
+  }catch(e){}
 }
 
-function removeLine(id){
-  lines = lines.filter(l=>l.id!==id);
-  if(lines.length===0) addLine();
-  else { renderLines(); calcTotal(); }
+function save(){
+  D.pendingSync = true;
+  try{ localStorage.setItem(KEY, JSON.stringify(D)); }catch(e){}
+  render();
+  triggerAutoSync();
 }
 
-function updateLineData(id, field, val) {
-  const l = lines.find(x => x.id === id);
-  if(!l) return;
-  l[field] = val === '' ? '' : Math.max(0, Number(val)||0);
-  calcTotal();
-}
-
-// ── Dropdown & Search Logic ──
-function openSearch(id) {
-  document.querySelectorAll('.svc-list').forEach(el => el.style.display = 'none'); 
-  const listEl = document.getElementById('svc-list-' + id);
-  listEl.style.display = 'block';
-  
-  renderSearchList(id, ''); 
-  setTimeout(() => document.getElementById('svc-input-' + id).select(), 10);
-}
-
-function filterSearch(id, val) {
-  const l = lines.find(x => x.id === id);
-  if(!l) return;
-  
-  l.svcName = val;
-  const s = svcs.find(x => x.name.toLowerCase() === val.toLowerCase());
-  
-  if(s) {
-    l.rate = s.rate;
-    document.getElementById(`rate-${id}`).value = s.rate;
-  }
-  
-  calcTotal();
-  renderSearchList(id, val); 
-}
-
-function renderSearchList(id, query) {
-  const listEl = document.getElementById('svc-list-' + id);
-  const q = query.toLowerCase();
-  
-  const filtered = query === '' 
-    ? svcs 
-    : svcs.filter(s => s.name.toLowerCase().includes(q));
-  
-  if(filtered.length === 0) {
-    listEl.innerHTML = `<div class="svc-list-empty">Nayi custom service banayein</div>`;
+function triggerAutoSync(){
+  if(!dbRef || !navigator.onLine){
+    setCloudStatus('offline');
     return;
   }
-  
-  listEl.innerHTML = filtered.map(s => `
-    <div class="svc-list-item" onmousedown="selectSvc(${id}, '${s.name.replace(/'/g, "\\'")}')">
-      ${s.name} <span>₹${s.rate}</span>
-    </div>
-  `).join('');
+  setCloudStatus('syncing');
+  const cleanData = JSON.parse(JSON.stringify(D));
+  cleanData.pendingSync = false;
+
+  dbRef.set(cleanData)
+    .then(()=>{
+      D.pendingSync = false;
+      try{ localStorage.setItem(KEY, JSON.stringify(D)); }catch(e){}
+      setCloudStatus('online');
+    })
+    .catch(()=>{
+      setCloudStatus('offline');
+    });
 }
 
-function selectSvc(id, name) {
-  const l = lines.find(x => x.id === id);
-  if(!l) return;
-  l.svcName = name;
-  const s = svcs.find(x => x.name === name);
-  if(s) l.rate = s.rate;
-  renderLines(); 
-  calcTotal();
+function initFirebaseSync(){
+  if(!dbRef){ setCloudStatus('offline'); return; }
+  window.addEventListener('online', ()=>{ toast('Internet Connected! Synced ✅','ok'); triggerAutoSync(); });
+  window.addEventListener('offline', ()=>{ setCloudStatus('offline'); });
+
+  db.ref(".info/connected").on("value", snap => {
+    if (snap.val() === true) {
+      if(D.pendingSync) triggerAutoSync();
+      else setCloudStatus('online');
+    } else {
+      setCloudStatus('offline');
+    }
+  });
+
+  dbRef.on("value", snapshot => {
+    const val = snapshot.val();
+    if(val && Array.isArray(val.entries)){
+      if(D.pendingSync){
+        triggerAutoSync();
+      } else {
+        D = { ...D, ...val };
+        if(!D.prices) D.prices = { ...DEF };
+        if(!D.payments) D.payments = [];
+        if(!D.expenses) D.expenses = [];
+        if(!D.sid) D.sid = ruid();
+        try{ localStorage.setItem(KEY, JSON.stringify(D)); }catch(e){}
+        setCloudStatus('online');
+        render();
+      }
+    } else {
+      triggerAutoSync();
+    }
+  });
 }
 
-// Bahar click par dropdown hide
-document.addEventListener('mousedown', (e) => {
-  if(!e.target.closest('.search-container')) {
-    document.querySelectorAll('.svc-list').forEach(el => el.style.display = 'none');
+function paidFor(e){return(D.payments||[]).filter(p=>p.entryId===e.id).reduce((s,p)=>s+(+p.amount||0),0)}
+function received(e){return(+e.paid||0)+paidFor(e)}
+function due(e){return Math.max(0,(+e.total||0)-received(e))}
+function sumA(a,fn){return a.reduce((t,x)=>t+(+fn(x)||0),0)}
+
+function totDay(day){
+  let es=D.entries.filter(e=>e.date===day),c=0,u=0,o=0;
+  es.forEach(e=>{let a=+e.paid||0,m=e.method||'Cash';if(m==='Cash')c+=a;else if(m==='UPI')u+=a;else o+=a});
+  (D.payments||[]).filter(p=>p.date===day).forEach(p=>{let a=+p.amount||0,m=p.method||'Cash';if(m==='Cash')c+=a;else if(m==='UPI')u+=a;else o+=a});
+  return{sales:sumA(es,e=>e.total),rec:c+u+o,due:sumA(es,due),exp:sumA(D.expenses.filter(e=>e.date===day),e=>e.amount)};
+}
+
+function go(tab){
+  document.querySelectorAll('section').forEach(x=>x.classList.toggle('active',x.id===tab));
+  document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x.dataset.tab===tab));
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>go(b.dataset.tab)));
+
+// SEARCH & DROP
+const inp=$('svcIn');
+const drop=$('svcDrop');
+const clrBtn=$('sClr');
+let hlIdx=0;
+
+function getList(){
+  let q=(inp.value||'').trim().toLowerCase();
+  let all=Object.entries(D.prices);
+  return q ? all.filter(([n])=>n.toLowerCase().includes(q)) : all;
+}
+
+function showDrop(){
+  let list=getList();
+  let q=(inp.value||'').trim();
+  if(!list.length&&!q){drop.classList.remove('open');return}
+  let html=list.slice(0,10).map(([n,p],i)=>
+    `<div class="di${i===hlIdx?' hl':''}" data-name="${safe(n)}" data-price="${p}">
+      <span class="di-n">${safe(n)}</span>
+      <span class="di-p">₹${p}</span>
+    </div>`
+  ).join('');
+  if(q){
+    html+=`<div class="di${hlIdx===list.length?' hl':''}" data-custom="1">
+      <span class="di-c">+ Add "<b>${safe(q)}</b>" as custom</span>
+      <span class="di-p" style="color:var(--muted)">set price</span>
+    </div>`;
   }
+  drop.innerHTML=html;
+  drop.classList.add('open');
+  drop.querySelectorAll('.di').forEach(el=>{
+    el.addEventListener('pointerdown',function(e){
+      e.preventDefault();
+      if(this.dataset.custom){addCustomNow()}else{pickSvc(this.dataset.name,+this.dataset.price)}
+    });
+  });
+}
+function hideDrop(){drop.classList.remove('open')}
+
+inp.addEventListener('input',()=>{clrBtn.classList.toggle('show',(inp.value||'').length>0);hlIdx=0;showDrop()});
+inp.addEventListener('focus',()=>{hlIdx=0;showDrop()});
+inp.addEventListener('keydown',e=>{
+  let list=getList();
+  let total=list.length+((inp.value||'').trim()?1:0);
+  if(e.key==='ArrowDown'){hlIdx=Math.min(hlIdx+1,total-1);showDrop();e.preventDefault()}
+  else if(e.key==='ArrowUp'){hlIdx=Math.max(hlIdx-1,0);showDrop();e.preventDefault()}
+  else if(e.key==='Enter'){
+    if(hlIdx<list.length){let[n,p]=list[hlIdx];pickSvc(n,p)}else addCustomNow();
+    e.preventDefault();
+  }
+  else if(e.key==='Escape'){hideDrop()}
 });
 
-function renderLines(){
-  document.getElementById('svcLines').innerHTML = lines.map((l, i)=>`
-    <div class="svc-line">
-      <div class="svc-line-hd">
-        <div class="svc-line-hd-title">${i+1}. Service Chunein</div>
-        <button type="button" class="btn-del-text" onclick="removeLine(${l.id})">🗑️ Hatao</button>
-      </div>
-      <div class="svc-line-body">
-        
-        <div class="inp-grp">
-          <label class="inp-grp-label">Service Ka Naam (Search Karein)</label>
-          <div class="search-container">
-            <input type="text" class="svc-inp" id="svc-input-${l.id}" value="${l.svcName}"
-                   placeholder="Naam likhein ya list se chunein..."
-                   style="padding-right: 32px;"
-                   onfocus="openSearch(${l.id})"
-                   oninput="filterSearch(${l.id}, this.value)"
-                   autocomplete="off">
-            <span class="search-arrow">▼</span>
-            <div id="svc-list-${l.id}" class="svc-list" style="display:none;"></div>
-          </div>
-        </div>
+document.addEventListener('pointerdown',e=>{if(!inp.contains(e.target)&&!drop.contains(e.target))hideDrop()});
+clrBtn.addEventListener('pointerdown',e=>{e.preventDefault();inp.value='';clrBtn.classList.remove('show');hideDrop();inp.focus()});
 
-        <div class="svc-line-row-dual">
-          <div class="inp-grp">
-            <label class="inp-grp-label">Quantity</label>
-            <input type="number" class="svc-inp" value="${l.qty}" min="1" placeholder="Kitna?" oninput="updateLineData(${l.id},'qty',this.value)">
+function pickSvc(name,price){
+  addToCart(name,price);
+  inp.value='';
+  clrBtn.classList.remove('show');
+  hideDrop();
+  hlIdx=0;
+  inp.blur();
+}
+function addCustomNow(){
+  let q=(inp.value||'').trim();
+  if(!q)return;
+  addToCart(q,0);
+  inp.value='';
+  clrBtn.classList.remove('show');
+  hideDrop();
+  hlIdx=0;
+  inp.blur();
+}
+
+// CART
+function cartArr(){return Object.entries(cart).map(([name,v])=>({name,qty:v.qty,price:v.price,sub:v.qty*v.price}))}
+function cartSubtotal(){return cartArr().reduce((s,c)=>s+c.sub,0)}
+function cartFinalTotal(){
+  let sub = cartSubtotal();
+  let disc = Math.min(cartDisc, sub);
+  return Math.max(0, sub - disc);
+}
+
+function addToCart(name,price){
+  if(cart[name])cart[name].qty++;
+  else cart[name]={qty:1,price:+price||0};
+  renderCart();
+}
+
+function chgQtyByIdx(idx,d){
+  let arr=cartArr();
+  if(!arr[idx])return;
+  let name=arr[idx].name;
+  cart[name].qty+=d;
+  if(cart[name].qty<=0)delete cart[name];
+  renderCart();
+}
+
+function delFromCartByIdx(idx){
+  let arr=cartArr();
+  if(!arr[idx])return;
+  let name=arr[idx].name;
+  delete cart[name];
+  renderCart();
+  toast(`"${name}" removed`,'');
+}
+
+function updPriceByIdx(idx,val){
+  let arr=cartArr();
+  if(!arr[idx])return;
+  cart[arr[idx].name].price=+val||0;
+  renderCart();
+}
+
+function setDisc(val){
+  let sub = cartSubtotal();
+  cartDisc = Math.min(+val||0, sub);
+  $('cartDiscInp').value = cartDisc;
+  renderCartTotals();
+}
+
+function onDiscInput(val){
+  let sub = cartSubtotal();
+  cartDisc = Math.max(0, Math.min(+val||0, sub));
+  renderCartTotals();
+}
+
+function clearCart(){
+  cart={};
+  cartDisc = 0;
+  if($('cartDiscInp')) $('cartDiscInp').value = '0';
+  renderCart();
+}
+
+function renderCartTotals(){
+  let sub = cartSubtotal();
+  let finalTot = cartFinalTotal();
+  if(cartDisc > 0){
+    $('totSubRow').style.display = 'flex';
+    $('subTotalVal').textContent = money(sub);
+    $('discAmtLbl').textContent = money(cartDisc);
+  } else {
+    $('totSubRow').style.display = 'none';
+  }
+  $('totalVal').textContent = money(finalTot);
+}
+
+function renderCart(){
+  let arr=cartArr(),w=$('cartWrap');
+  if(!arr.length){
+    w.innerHTML='<div class="cart-empty">Type and select a service above</div>';
+    $('totalVal').textContent='₹0';
+    $('discBox').style.display='none';
+    $('totSubRow').style.display='none';
+    $('btnCash').disabled=true;
+    $('btnUpi').disabled=true;
+    $('btnUdhar').disabled=true;
+    return;
+  }
+
+  $('discBox').style.display='flex';
+
+  let headHtml=`
+    <div class="cart-header-row">
+      <span class="cart-title-lbl">Selected Services (${arr.length})</span>
+      <button type="button" class="cart-clear-btn" onclick="clearCart()"><span class="ms" style="font-size:16px">delete_sweep</span> Clear All</button>
+    </div>
+  `;
+
+  let itemsHtml=arr.map((c,i)=>`
+    <div class="ci">
+      <div class="ci-top">
+        <span class="ci-name">${safe(c.name)}</span>
+        <button type="button" class="ci-del" onclick="delFromCartByIdx(${i})" title="Remove"><span class="ms" style="font-size:18px">close</span></button>
+      </div>
+      <div class="ci-bot">
+        <div class="ci-price-box">
+          <span class="ci-rate-lbl">Rate ₹</span>
+          <input class="ci-pr" type="number" min="0" step="1" value="${c.price}"
+            onchange="updPriceByIdx(${i},this.value)" title="Change price">
+        </div>
+        <div class="qb">
+          <button type="button" class="qbb" onclick="chgQtyByIdx(${i},-1)">−</button>
+          <span class="qbn">${c.qty}</span>
+          <button type="button" class="qbb" onclick="chgQtyByIdx(${i},1)">+</button>
+        </div>
+        <span class="ci-sub">${money(c.sub)}</span>
+      </div>
+    </div>`).join('');
+
+  w.innerHTML=headHtml+itemsHtml;
+  renderCartTotals();
+
+  $('btnCash').disabled=false;
+  $('btnUpi').disabled=false;
+  $('btnUdhar').disabled=false;
+}
+
+// BILLING ACTIONS
+function quickSave(method){
+  if(isSaving) return;
+  let arr=cartArr(), sub=cartSubtotal(), disc=Math.min(cartDisc, sub), tot=cartFinalTotal();
+  if(!arr.length){toast('Pehle service add karein','er');return}
+
+  isSaving = true;
+  clearCart();
+
+  let e={
+    id:crypto.randomUUID?crypto.randomUUID():String(Date.now() + Math.random().toString(36).slice(2, 6)),
+    uid:ruid(),
+    date:today(),
+    customer:method==='Cash'?'Cash Customer':'UPI Customer',
+    phone:'',
+    service:arr.map(c=>`${c.name}×${c.qty}`).join(', '),
+    services:arr,
+    subtotal:sub,
+    discount:disc,
+    total:tot,
+    paid:tot,
+    method:method,
+    notes:disc>0 ? `Discount: ₹${disc}` : '',
+    created:new Date().toISOString()
+  };
+
+  D.entries.push(e);
+  save();
+
+  toast(`Bill Saved: ${money(tot)} (${method}) [${e.uid}]`,'ok');
+  setTimeout(()=>{ isSaving = false; }, 300);
+}
+
+function openUdharDlg(){
+  let arr=cartArr();
+  if(!arr.length){toast('Pehle service add karein','er');return}
+  let sub=cartSubtotal(), disc=Math.min(cartDisc, sub);
+  
+  $('dlgDate').value=today();
+  $('dlgPaid').value='0';
+  $('dlgCust').value='';
+  $('dlgPhone').value='';
+  $('dlgNote').value='';
+  $('dlgDisc').value=disc;
+  $('dlgSubTotal').textContent=money(sub);
+  $('dlgItems').innerHTML=arr.map(c=>`<div class="cir"><span>${safe(c.name)} ×${c.qty}</span><b>${money(c.sub)}</b></div>`).join('');
+  
+  dlgCalc();
+  $('billOv').classList.add('open');
+  setTimeout(()=>$('dlgCust').focus(),200);
+}
+function closeBill(){$('billOv').classList.remove('open')}
+
+function dlgCalc(){
+  let sub=cartSubtotal();
+  let disc=Math.max(0, Math.min(+$('dlgDisc').value||0, sub));
+  let netTot=Math.max(0, sub - disc);
+  let paid=Math.min(+$('dlgPaid').value||0, netTot);
+  $('dlgTotal').textContent=money(netTot);
+  $('dlgDueLbl').textContent=money(netTot - paid);
+}
+
+function saveUdharBill(){
+  if(isSaving) return;
+  let name=$('dlgCust').value.trim();
+  if(!name){toast('Customer Name zaroori hai!','er');$('dlgCust').focus();return}
+  let phone=$('dlgPhone').value.trim();
+  if(!phone){toast('Mobile number zaroori hai!','er');$('dlgPhone').focus();return}
+
+  let arr=cartArr(), sub=cartSubtotal();
+  if(!arr.length){toast('Cart khali hai!','er');return}
+
+  isSaving = true;
+
+  let disc = Math.max(0, Math.min(+$('dlgDisc').value||0, sub));
+  let netTot = Math.max(0, sub - disc);
+  let paid = Math.min(+$('dlgPaid').value||0, netTot);
+  let method = paid>0 ? $('dlgMode').value : 'Credit (Udhar)';
+  let note = $('dlgNote').value.trim();
+  let billDate = $('dlgDate').value || today();
+
+  closeBill();
+  $('dlgCust').value='';
+  $('dlgPhone').value='';
+  $('dlgNote').value='';
+  $('dlgPaid').value='0';
+  $('dlgDueLbl').textContent='₹0';
+
+  clearCart();
+
+  let e={
+    id:crypto.randomUUID?crypto.randomUUID():String(Date.now() + Math.random().toString(36).slice(2, 6)),
+    uid:ruid(),
+    date:billDate,
+    customer:name,
+    phone:phone,
+    service:arr.map(c=>`${c.name}×${c.qty}`).join(', '),
+    services:arr,
+    subtotal:sub,
+    discount:disc,
+    total:netTot,
+    paid:paid,
+    method:method,
+    notes:note,
+    created:new Date().toISOString()
+  };
+
+  D.entries.push(e);
+  save();
+
+  toast(`Udhar Bill Saved: ${name} [${e.uid}]`,'ok');
+  setTimeout(()=>{ isSaving = false; }, 300);
+}
+
+function render(){
+  let t=totDay(today());
+  $('qS').textContent=money(t.sales);$('qR').textContent=money(t.rec);
+  $('qD').textContent=money(sumA(D.entries,due));$('qE').textContent=money(t.exp);
+  $('todayLbl').textContent=new Date().toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short',year:'numeric'});
+  $('sidLbl').textContent=D.sid;
+  $('shopTitle').textContent=D.settings.name;$('shopSub').textContent=D.settings.sub;
+  $('setName').value=D.settings.name;$('setSub').value=D.settings.sub;
+  
+  renderRecListH();
+  renderRec();
+  renderExpenses();
+  renderReportData();
+  renderSvcManage();
+}
+
+function renderRecListH(){
+  let arr=[...D.entries].sort((a,b)=>(b.created||'').localeCompare(a.created||'')).slice(0,5);
+  $('recListH').innerHTML=arr.length?arr.map(e=>{
+    let d=due(e);
+    return`
+    <div class="rec-row-home" onclick="showDet('${e.id}')">
+      <div>
+        <div style="font-size:13px;font-weight:800">${safe(e.customer)} <span class="uid-tag">${e.uid||''}</span></div>
+        <div style="font-size:11px;color:var(--muted);margin-top:2px">${e.date} • ${safe(e.service).slice(0,28)}</div>
+      </div>
+      <div style="text-align:right;flex-shrink:0;margin-left:8px">
+        <div style="font-size:13px;font-weight:800">${money(e.total)}</div>
+        <div style="font-size:10px;font-weight:700;color:${d>0?'var(--red)':'var(--green)'}">${d>0?'Due: '+money(d):'Paid ✓'}</div>
+      </div>
+    </div>`;
+  }).join(''):'<div class="empty">No entries yet.</div>';
+}
+
+function renderRec(){
+  let q=($('recQ').value||'').trim().toLowerCase(),fr=$('recFrom').value,to=$('recTo').value;
+  let arr=[...D.entries].filter(e=>(!q||[e.customer,e.phone,e.uid,e.service].join(' ').toLowerCase().includes(q))&&(!fr||e.date>=fr)&&(!to||e.date<=to)).sort((a,b)=>b.date.localeCompare(a.date));
+  $('recBody').innerHTML=arr.length?arr.map(e=>{
+    let d=due(e),r=received(e),cls=d===0?'ok':r>0?'par':'due',lbl=d===0?'Paid':r>0?'Partial':'Due';
+    return`<tr>
+      <td><span class="uid-tag">${e.uid||'—'}</span></td>
+      <td>${e.date}</td>
+      <td><strong>${safe(e.customer)}</strong><br><span style="font-size:10px;color:var(--muted)">${safe(e.phone||'')}</span></td>
+      <td style="max-width:140px;overflow:hidden;text-overflow:ellipsis">${safe(e.service)}</td>
+      <td style="font-weight:700">${money(e.total)}</td>
+      <td style="color:var(--green);font-weight:700">${money(r)}</td>
+      <td style="color:${d>0?'var(--red)':'var(--green)'};font-weight:700">${money(d)}</td>
+      <td><span class="pill ${cls}">${lbl}</span></td>
+      <td><button class="btn btn-s btn-sm" onclick="showDet('${e.id}')"><span class="ms" style="font-size:16px">visibility</span></button></td>
+    </tr>`;
+  }).join(''):'<tr><td colspan="9" class="empty">No records found.</td></tr>';
+  $('recSum').textContent=`${arr.length} records • Total: ${money(sumA(arr,e=>e.total))} • Due: ${money(sumA(arr,due))}`;
+}
+function clrRec(){$('recQ').value='';$('recFrom').value='';$('recTo').value='';renderRec()}
+
+function showDet(id){
+  let e=D.entries.find(x=>x.id===id);if(!e)return;
+  activeBillForShare = e;
+  let ps=(D.payments||[]).filter(p=>p.entryId===e.id);
+  let d=due(e);
+  
+  let rows=[
+    ['UID', `<span class="uid-tag" style="font-size:12px;padding:3px 7px">${e.uid||'—'}</span>`, ''],
+    ['Customer', `<strong>${safe(e.customer)}</strong>`, ''],
+    ['Mobile', safe(e.phone||'—'), ''],
+    ['Date', e.date, '']
+  ];
+
+  if(e.services && e.services.length){
+    rows.push(['Services', e.services.map(s=>`• ${safe(s.name)} × ${s.qty} = ₹${s.qty*(+s.price||0)}`).join('<br>'), '']);
+  } else {
+    rows.push(['Services', safe(e.service), '']);
+  }
+
+  if(e.discount > 0){
+    rows.push(['Original Bill', money(e.subtotal || (+e.total + +e.discount)), '']);
+    rows.push(['Discount (छूट)', `<strong style="color:var(--amber)">-₹${e.discount}</strong>`, 'disc-row']);
+  }
+
+  if(e.notes) rows.push(['Note', safe(e.notes), '']);
+  
+  rows.push(
+    ['Payable Bill', `<strong style="font-size:15px">${money(e.total)}</strong>`, 'highlight'],
+    [`First Payment (${safe(e.method)})`, money(e.paid), ''],
+    ['Later Collected', money(sumA(ps,p=>p.amount)), ''],
+    ['Total Paid', `<strong style="color:var(--green);font-size:15px">${money(received(e))}</strong>`, 'paid-row'],
+    ['Balance Due', `<strong style="color:var(--red);font-size:16px">${money(d)}</strong>`, 'due-row']
+  );
+
+  if(ps.length){
+    rows.push(['Collection History', ps.map(p=>`📅 ${p.date}: ${money(p.amount)} (${safe(p.method)})`).join('<br>'), '']);
+  }
+
+  let html = rows.map(([lbl, val, cls])=>`
+    <div class="d-row ${cls||''}">
+      <span class="d-lbl">${lbl}</span>
+      <span class="d-val">${val}</span>
+    </div>
+  `).join('');
+
+  if(d > 0){
+    html += `
+      <div class="det-repay-box">
+        <div style="font-size:12px;font-weight:800;color:var(--green);display:flex;align-items:center;gap:4px">
+          <span class="ms" style="font-size:16px">payments</span> Collect Due Payment (जमा करें)
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+          <div>
+            <span class="lbl">Amount (₹)</span>
+            <input id="detRpAmt" type="number" min=".01" max="${d}" step=".01" value="${d}" style="margin-top:2px">
           </div>
-          <div class="inp-grp">
-            <label class="inp-grp-label">Rate (₹)</label>
-            <input type="number" class="svc-inp" id="rate-${l.id}" value="${l.rate}" min="0" placeholder="₹ Rate" oninput="updateLineData(${l.id},'rate',this.value)">
+          <div>
+            <span class="lbl">Mode</span>
+            <select id="detRpMode" style="margin-top:2px">
+              <option>Cash</option>
+              <option>UPI</option>
+              <option>Bank</option>
+            </select>
           </div>
         </div>
-        
+        <button class="btn btn-g w100" onclick="saveDirectRepay('${e.id}')">
+          <span class="ms">check_circle</span> Save Collection
+        </button>
       </div>
+    `;
+  }
+
+  $('detTitle').innerHTML=`<span class="ms">receipt</span> Bill <span class="uid-tag" style="font-size:11px">${e.uid||''}</span>`;
+  $('detBody').innerHTML = html;
+
+  $('detDelBtn').onclick=()=>{
+    D.entries=D.entries.filter(x=>x.id!==id);
+    D.payments=(D.payments||[]).filter(x=>x.entryId!==id);
+    save();
+    toast('Entry Deleted');
+    closeDet();
+  };
+  $('detOv').classList.add('open');
+}
+function closeDet(){$('detOv').classList.remove('open')}
+
+// 📲 3-OPTION SHARE MODAL (WhatsApp, WhatsApp Business, SMS)
+function openShareOptions(){
+  if(!activeBillForShare) return;
+  $('shareChoiceOv').classList.add('open');
+}
+function closeShareOptions(){
+  $('shareChoiceOv').classList.remove('open');
+}
+
+function triggerShareOption(targetApp){
+  if(!activeBillForShare) return;
+  let e = activeBillForShare;
+  let text = `🧾 *${D.settings.name}*\n`
+           + `Receipt UID: ${e.uid}\n`
+           + `Date: ${e.date}\n`
+           + `Customer: ${e.customer}\n`
+           + (e.phone ? `Mobile: ${e.phone}\n` : '')
+           + `Services: ${e.service}\n`
+           + (e.discount > 0 ? `Discount: ₹${e.discount}\n` : '')
+           + `Total Amount: ₹${e.total}\n`
+           + `Total Paid: ₹${received(e)}\n`
+           + (due(e) > 0 ? `*Balance Due: ₹${due(e)}*\n` : 'Status: Fully Paid ✓\n')
+           + `Thank you! Visit again.`;
+
+  closeShareOptions();
+
+  // 1. Android Native App Bridge
+  if(window.Android && window.Android.shareTo){
+    window.Android.shareTo(targetApp, text, e.phone || '');
+  } 
+  // 2. Web Fallbacks
+  else {
+    let cleanPhone = (e.phone || '').trim().replace(/[^0-9]/g, '');
+    if(cleanPhone.length > 10) cleanPhone = cleanPhone.slice(-10);
+
+    if(targetApp === 'sms'){
+      let smsUrl = cleanPhone.length === 10
+        ? `sms:${cleanPhone}?body=${encodeURIComponent(text)}`
+        : `sms:?body=${encodeURIComponent(text)}`;
+      window.location.href = smsUrl;
+    } else {
+      let waUrl = cleanPhone.length === 10
+        ? `https://api.whatsapp.com/send?phone=91${cleanPhone}&text=${encodeURIComponent(text)}`
+        : `https://api.whatsapp.com/send?text=${encodeURIComponent(text)}`;
+      window.open(waUrl, '_blank');
+    }
+  }
+}
+
+function saveDirectRepay(entryId){
+  let e=D.entries.find(x=>x.id===entryId);
+  if(!e)return;
+  let amt = +$('detRpAmt').value;
+  let mode = $('detRpMode').value;
+  let d = due(e);
+
+  if(!amt || amt <= 0 || amt > d){
+    toast('Valid amount bharein (Max: '+money(d)+')','er');
+    return;
+  }
+
+  (D.payments||(D.payments=[])).push({
+    id:String(Date.now()),
+    entryId:e.id,
+    date:today(),
+    amount:amt,
+    method:mode,
+    created:new Date().toISOString()
+  });
+
+  save();
+  toast('Collection saved successfully! ✅','ok');
+  showDet(entryId);
+}
+
+// 🖨️ CLEAN & CRISP A4 SIZE PDF PRINT
+function triggerPrint(){
+  if(window.Android && window.Android.print){
+    window.Android.print(); // Android Native A4 Print Manager
+  } else {
+    window.print(); // Browser Standard Print
+  }
+}
+
+function printReportPDF(){
+  let fr=$('repFrom').value||today(),to=$('repTo').value||today();
+  if(fr>to){let tmp=fr;fr=to;to=tmp}
+
+  let es=D.entries.filter(e=>e.date>=fr&&e.date<=to).sort((a,b)=>a.date.localeCompare(b.date));
+  let xs=D.expenses.filter(e=>e.date>=fr&&e.date<=to).sort((a,b)=>a.date.localeCompare(b.date));
+  let ps=(D.payments||[]).filter(p=>p.date>=fr&&p.date<=to);
+
+  let rec=0,cash=0,upi=0;
+  es.forEach(e=>{let a=+e.paid||0,m=e.method||'Cash';rec+=a;if(m==='Cash')cash+=a;else if(m==='UPI')upi+=a});
+  ps.forEach(p=>{let a=+p.amount||0,m=p.method||'Cash';rec+=a;if(m==='Cash')cash+=a;else if(m==='UPI')upi+=a});
+
+  let sales=sumA(es,e=>e.total);
+  let disc=sumA(es,e=>e.discount||0);
+  let exp=sumA(xs,e=>e.amount);
+  let dues=sumA(es,due);
+  let net=rec-exp;
+
+  let html=`
+    <div class="print-header">
+      <h1>${safe(D.settings.name)}</h1>
+      <p>${safe(D.settings.sub)}</p>
+    </div>
+    <div class="print-meta">
+      <div>Report Period: ${fr} to ${to}</div>
+      <div>Generated On: ${new Date().toLocaleString('en-IN')}</div>
+    </div>
+    
+    <div class="print-grid">
+      <div class="print-box"><small>Total Sales</small><strong>${money(sales)}</strong></div>
+      <div class="print-box"><small>Total Received</small><strong>${money(rec)}</strong></div>
+      <div class="print-box"><small>Total Discount</small><strong>${money(disc)}</strong></div>
+      <div class="print-box"><small>Shop Expenses</small><strong>${money(exp)}</strong></div>
+      <div class="print-box"><small>Net Income</small><strong>${money(net)}</strong></div>
+      <div class="print-box"><small>Cash Received</small><strong>${money(cash)}</strong></div>
+      <div class="print-box"><small>UPI Received</small><strong>${money(upi)}</strong></div>
+      <div class="print-box"><small>Pending Dues</small><strong>${money(dues)}</strong></div>
+    </div>
+
+    <div class="print-sec-title">Sales Transactions (${es.length} Records)</div>
+    <table class="print-table">
+      <thead><tr><th>#</th><th>UID</th><th>Date</th><th>Customer</th><th>Mobile</th><th>Services</th><th>Disc</th><th>Total</th><th>Paid</th><th>Due</th><th>Mode</th></tr></thead>
+      <tbody>
+        ${es.length?es.map((e,i)=>`
+          <tr>
+            <td>${i+1}</td>
+            <td>${e.uid||''}</td>
+            <td>${e.date}</td>
+            <td><strong>${safe(e.customer)}</strong></td>
+            <td>${safe(e.phone||'-')}</td>
+            <td>${safe(e.service)}</td>
+            <td>${e.discount ? '₹'+e.discount : '-'}</td>
+            <td>${money(e.total)}</td>
+            <td>${money(received(e))}</td>
+            <td>${money(due(e))}</td>
+            <td>${safe(e.method)}</td>
+          </tr>
+        `).join(''):'<tr><td colspan="11" style="text-align:center">No transactions in this period.</td></tr>'}
+      </tbody>
+    </table>
+
+    ${xs.length?`
+      <div class="print-sec-title">Expenses (${xs.length} Items - Total: ${money(exp)})</div>
+      <table class="print-table">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Date</th>
+            <th>Description</th>
+            <th>Paid To (Receiver)</th>
+            <th>Mode & UTR</th>
+            <th>Amount</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${xs.map((x,i)=>`
+            <tr>
+              <td>${i+1}</td>
+              <td>${x.date}</td>
+              <td>${safe(x.title)}</td>
+              <td>${safe(x.receiver || '—')}</td>
+              <td>
+                ${safe(x.method)}
+                ${x.utr ? `<br><small style="color:#555">UTR: ${safe(x.utr)}</small>` : ''}
+              </td>
+              <td><strong>${money(x.amount)}</strong></td>
+            </tr>
+          `).join('')}
+        </tbody>
+      </table>
+    `:''}
+
+    <div class="print-footer">
+      Official A4 Computer Generated Statement • ${safe(D.settings.name)}
+    </div>
+  `;
+
+  $('printArea').innerHTML=html;
+  setTimeout(triggerPrint, 100);
+}
+
+function printRegisterPDF(){
+  let q=($('recQ').value||'').trim().toLowerCase(),fr=$('recFrom').value,to=$('recTo').value;
+  let arr=[...D.entries].filter(e=>(!q||[e.customer,e.phone,e.uid,e.service].join(' ').toLowerCase().includes(q))&&(!fr||e.date>=fr)&&(!to||e.date<=to)).sort((a,b)=>b.date.localeCompare(a.date));
+
+  let html=`
+    <div class="print-header">
+      <h1>${safe(D.settings.name)}</h1>
+      <p>Transaction Register Report (A4 Format)</p>
+    </div>
+    <div class="print-meta">
+      <div>Total Bills: ${arr.length}</div>
+      <div>Printed On: ${new Date().toLocaleString('en-IN')}</div>
+    </div>
+    <table class="print-table">
+      <thead><tr><th>#</th><th>UID</th><th>Date</th><th>Customer</th><th>Mobile</th><th>Services</th><th>Total</th><th>Paid</th><th>Due</th><th>Status</th></tr></thead>
+      <tbody>
+        ${arr.length?arr.map((e,i)=>`
+          <tr>
+            <td>${i+1}</td>
+            <td>${e.uid||''}</td>
+            <td>${e.date}</td>
+            <td>${safe(e.customer)}</td>
+            <td>${safe(e.phone||'-')}</td>
+            <td>${safe(e.service)}</td>
+            <td>${money(e.total)}</td>
+            <td>${money(received(e))}</td>
+            <td>${money(due(e))}</td>
+            <td>${due(e)===0?'Paid':(received(e)>0?'Partial':'Due')}</td>
+          </tr>
+        `).join(''):'<tr><td colspan="10" style="text-align:center">No records found.</td></tr>'}
+      </tbody>
+    </table>
+    <div class="print-footer">
+      Official Transaction Register • ${safe(D.settings.name)}
+    </div>
+  `;
+
+  $('printArea').innerHTML=html;
+  setTimeout(triggerPrint, 100);
+}
+
+function printExpensePDF(){
+  let xs = [...D.expenses].sort((a,b) => a.date.localeCompare(b.date));
+  let tot = sumA(xs, e => e.amount);
+
+  let html = `
+    <div class="print-header">
+      <h1>${safe(D.settings.name)}</h1>
+      <p>Expense & Payment Statement (A4 Format)</p>
+    </div>
+    <div class="print-meta">
+      <div>Total Records: ${xs.length}</div>
+      <div>Total Expense: ${money(tot)}</div>
+      <div>Printed On: ${new Date().toLocaleString('en-IN')}</div>
+    </div>
+    <table class="print-table">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Date</th>
+          <th>Description</th>
+          <th>Paid To</th>
+          <th>Mode & UTR</th>
+          <th>Amount</th>
+        </tr>
+      </thead>
+      <tbody>
+        ${xs.length ? xs.map((x, i) => `
+          <tr>
+            <td>${i+1}</td>
+            <td>${x.date}</td>
+            <td><strong>${safe(x.title)}</strong></td>
+            <td>${safe(x.receiver || '—')}</td>
+            <td>
+              ${safe(x.method)}
+              ${x.utr ? `<br><small style="color:#555">UTR: ${safe(x.utr)}</small>` : ''}
+            </td>
+            <td><strong>${money(x.amount)}</strong></td>
+          </tr>
+        `).join('') : '<tr><td colspan="6" style="text-align:center">No expense records found.</td></tr>'}
+      </tbody>
+    </table>
+    <div class="print-footer">
+      Official Expense Ledger • ${safe(D.settings.name)}
+    </div>
+  `;
+
+  $('printArea').innerHTML = html;
+  setTimeout(triggerPrint, 100);
+}
+
+// SERVICES SETTINGS
+function renderSvcManage(){
+  let keys=Object.keys(D.prices);
+  $('svcManage').innerHTML=keys.map((n,i)=>`
+    <div class="svc-row">
+      <span class="svc-row-n">${safe(n)}</span>
+      <input class="svc-row-p" type="number" min="0" step="1" value="${D.prices[n]}" onchange="updSvcPriceByIdx(${i},this.value)">
+      <button type="button" class="svc-row-d" onclick="delSvcByIdx(${i})"><span class="ms" style="font-size:16px">close</span></button>
     </div>`).join('');
 }
 
-function calcTotal(){
-  const sub = lines.reduce((s,l) => s + (Number(l.qty)*Number(l.rate)), 0);
-  const d = Number(document.getElementById('disc').value) || 0;
-  document.getElementById('totalDisp').textContent = '₹' + Math.max(0, sub - d);
-}
-
-// FIREBASE SAVING LOGIC
-function saveEntry(){
-  const validLines = lines.filter(l => l.svcName.trim() !== '' && Number(l.qty) > 0 && Number(l.rate) > 0);
-  
-  if(validLines.length === 0){
-    toast('⚠️ Kam se kam 1 valid Service detail bharein!', '#d97706'); return; 
-  }
-
-  const sub = validLines.reduce((s,l) => s + (Number(l.qty)*Number(l.rate)), 0);
-  const d = Number(document.getElementById('disc').value) || 0;
-  
-  const entryId = Date.now();
-  const entry = {
-    id: entryId,
-    services: validLines.map(l=>({name:l.svcName, qty:Number(l.qty), rate:Number(l.rate), subtotal:Number(l.qty)*Number(l.rate)})),
-    total: Math.max(0, sub - d),
-    discount: d,
-    payment: document.getElementById('payMode').value,
-    customer: document.getElementById('cName').value.trim(),
-    ts: new Date().toISOString(),
-    date: new Date().toLocaleDateString('en-IN'),
-  };
-  
-  // Push Entry to Firebase DB
-  set(ref(db, 'entries/' + entryId), entry).then(() => {
-    document.getElementById('cName').value = '';
-    document.getElementById('disc').value = '';
-    lines = []; addLine();
-    toast('☁️ Record Saved to Cloud!', '#059669');
-  }).catch((err) => {
-    toast('❌ Error: ' + err.message, '#dc2626');
-  });
-}
-
-// ════ REPORTS & HISTORY LOGIC ════
-function itemHTML(e){
-  const d = new Date(e.ts);
-  const time = d.toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'}).toLowerCase();
-  const multi = e.services.length > 1;
-  const title = multi ? `${e.services.length} Services` : e.services[0].name;
-  
-  let payIco = '💵';
-  if(e.payment==='UPI') payIco = '📲';
-  if(e.payment==='Card') payIco = '💳';
-
-  const svcsHtml = e.services.map(s=>`
-    <div class="hi-svc-row">
-      <span class="hi-svc-row-name">● ${s.name} x${s.qty}</span>
-      <span class="hi-svc-row-price">₹${s.subtotal}</span>
-    </div>
-  `).join('');
-
-  const discHtml = e.discount > 0 ? `<div class="hi-discount">🏷️ Discount: -₹${e.discount}</div>` : '';
-
-  return `
-  <div class="hitem">
-    <div class="hico">🛒</div>
-    <div class="hinf">
-      <div class="hi-top">
-        <div class="hname">${title}</div>
-        <div class="htot">₹${e.total}</div>
-      </div>
-      <div class="hi-meta">
-        <div class="hi-meta-info">
-          <span>${payIco}</span> ${e.payment} &nbsp;|&nbsp; ⏰ ${time}
-        </div>
-        <button class="del-btn" onclick="delEntry(${e.id})">🗑️ Delete</button>
-      </div>
-      <div class="hi-svcs">
-        ${svcsHtml}
-        ${discHtml}
-      </div>
-    </div>
-  </div>`;
-}
-
-function delEntry(id){
-  if(!confirm('Kiya aap sach mein is bill ko delete karna chahte hain?')) return;
-  
-  // Remove from Firebase DB
-  remove(ref(db, 'entries/' + id)).then(() => {
-    toast('🗑️ Record Deleted from Cloud', '#dc2626');
-  }).catch((err) => {
-    toast('❌ Error: ' + err.message, '#dc2626');
-  });
-}
-
-function updateDash(){
-  const today = new Date().toLocaleDateString('en-IN');
-  const tE = ents.filter(e => e.date === today);
-  const tT = tE.reduce((s,e) => s+e.total, 0);
-  
-  if(document.getElementById('tCnt')) document.getElementById('tCnt').textContent = tE.length + ' Bill';
-  if(document.getElementById('tAmt')) document.getElementById('tAmt').textContent = '₹' + tT;
-}
-
-function renderToday(){
-  const today = new Date().toLocaleDateString('en-IN');
-  const tE = ents.filter(e => e.date === today);
-  const el = document.getElementById('todayList');
-  if(tE.length){ el.innerHTML = tE.map(e=>itemHTML(e)).join(''); }
-  else { el.innerHTML = '<div class="empty"><p>Aaj koi entry nahi hui hai</p></div>'; }
-}
-
-function setF(f, btn){
-  curFilt = f; selectedMonthFilter = null; 
-  document.getElementById('monthPicker').value = ''; 
-  document.querySelectorAll('.fbtn').forEach(b=>b.classList.remove('on')); 
-  btn.classList.add('on');
-  renderHistory();
-}
-
-function filterByMonth(val){
-  if(!val) { setF('all', document.querySelector('.fbtn')); return; }
-  selectedMonthFilter = val;
-  curFilt = 'custom';
-  document.querySelectorAll('.fbtn').forEach(b=>b.classList.remove('on')); 
-  renderHistory();
-}
-
-function getFilteredEnts(){
-  const now = new Date(); 
-  let list = [...ents];
-  
-  if(selectedMonthFilter) {
-    const [year, month] = selectedMonthFilter.split('-');
-    list = list.filter(e => {
-      const d = new Date(e.ts);
-      return d.getFullYear() === parseInt(year) && (d.getMonth() + 1) === parseInt(month);
-    });
-  } else if(curFilt === 'month'){
-    list = list.filter(e => {
-      const d = new Date(e.ts);
-      return d.getMonth()===now.getMonth() && d.getFullYear()===now.getFullYear();
-    });
-  }
-  return list;
-}
-
-function renderHistory(){
-  const list = getFilteredEnts();
-  const el = document.getElementById('histView');
-  
-  if(!list.length){
-    el.innerHTML = '<div class="empty"><p>Koi record nahi mila</p></div>';
-    return;
-  }
-  
-  const monthsData = {};
-  list.forEach(e => {
-    const d = new Date(e.ts);
-    const monthKey = d.toLocaleDateString('hi-IN', { month: 'long', year: 'numeric' });
-    const dayKey = d.toLocaleDateString('hi-IN', { weekday: 'long', day: 'numeric', month: 'long' });
-    
-    if(!monthsData[monthKey]) monthsData[monthKey] = { total: 0, count: 0, days: {} };
-    monthsData[monthKey].total += e.total;
-    monthsData[monthKey].count++;
-    
-    if(!monthsData[monthKey].days[dayKey]) monthsData[monthKey].days[dayKey] = { items: [], total: 0 };
-    monthsData[monthKey].days[dayKey].items.push(e);
-    monthsData[monthKey].days[dayKey].total += e.total;
-  });
-  
-  let html = '';
-  for (const [mo, moData] of Object.entries(monthsData)) {
-    html += `
-    <div style="margin-bottom: 24px;">
-      <div class="mhdr">
-        <span class="mhn">📅 ${mo}</span>
-        <div class="mhdr-right">
-          <span class="mhc">${moData.count} Bill</span>
-          <span class="mht">₹${moData.total}</span>
-        </div>
-      </div>`;
-      for (const [day, dayData] of Object.entries(moData.days)) {
-        html += `
-        <div class="day-hdr">
-          <span class="day-date">🗓️ ${day}</span>
-          <span class="day-tot">₹${dayData.total}</span>
-        </div>
-        <div class="hlist" style="margin-bottom:16px;">
-          ${dayData.items.map(e => itemHTML(e)).join('')}
-        </div>`;
-      }
-    html += `</div>`;
-  }
-  el.innerHTML = html;
-}
-
-function exportPDF(){
-  try {
-    toast('⏳ PDF Generate ho raha hai...', '#d97706');
-    const { jsPDF } = window.jspdf;
-    const doc = new jsPDF();
-    
-    const list = getFilteredEnts();
-    if(!list.length){
-      toast('⚠️ PDF ke liye koi data nahi hai!', '#dc2626');
-      return;
-    }
-    
-    doc.setFontSize(18);
-    doc.text("Cyber Cafe Pro - Sales Report", 14, 20);
-    
-    let reportType = curFilt === 'month' ? "Current Month Records" : (selectedMonthFilter ? selectedMonthFilter + " Records" : "All History Records");
-    doc.setFontSize(11);
-    doc.text("Filter: " + reportType, 14, 28);
-    
-    let totalAmount = 0;
-    const tableData = list.map(e => {
-      totalAmount += e.total;
-      const dateObj = new Date(e.ts);
-      const dateStr = dateObj.toLocaleDateString('en-IN') + '\n' + dateObj.toLocaleTimeString('en-IN', {hour:'2-digit', minute:'2-digit'});
-      const custStr = e.customer ? e.customer : 'N/A';
-      const svcsStr = e.services.map(s => `${s.name} (x${s.qty})`).join('\n');
-      return [dateStr, custStr, svcsStr, e.payment, `Rs. ${e.total}`];
-    });
-    
-    doc.autoTable({
-      startY: 35,
-      head: [['Date & Time', 'Customer', 'Services Availed', 'Mode', 'Amount']],
-      body: tableData,
-      theme: 'grid',
-      headStyles: { fillColor: [37, 99, 235], textColor: [255,255,255], fontStyle: 'bold' },
-      styles: { fontSize: 9, cellPadding: 4, valign: 'middle' }
-    });
-    
-    const finalY = doc.lastAutoTable.finalY + 15;
-    doc.setFontSize(14);
-    doc.setFont("helvetica", "bold");
-    doc.text(`Total Revenue (Rs): ${totalAmount}`, 14, finalY);
-    
-    doc.save("CyberCafe_Report.pdf");
-    toast('✅ PDF Downloaded Successfully!', '#059669');
-  } catch(err) {
-    console.error(err);
-    toast('❌ PDF download error!', '#dc2626');
+function updSvcPriceByIdx(idx,v){
+  let keys=Object.keys(D.prices);
+  if(keys[idx]){
+    D.prices[keys[idx]]=+v||0;
+    save();
+    toast(`"${keys[idx]}" rate updated to ₹${+v||0}`,'ok');
   }
 }
 
-function clearAll(){
-  if(!confirm('Sab data hamesha ke liye delete ho jayega. Confirm karein?')) return;
-  
-  // Entire Entries Clear From DB
-  remove(ref(db, 'entries')).then(() => {
-    toast('🗑️ Sab Data Clear Ho Gaya', '#dc2626');
-  });
-}
-
-// ════ SERVICES MANAGEMENT ════
-function renderSvcMgmt(){
-  document.getElementById('svcMgmtList').innerHTML = svcs.map((s,i)=>`
-    <div class="svc-item">
-      <div>
-        <div class="svc-item-name">${s.name}</div>
-        <div class="svc-item-rate">Rate: ₹${s.rate}</div>
-      </div>
-      <button class="del-btn" onclick="delSvc(${i})">🗑️ Delete</button>
-    </div>
-  `).join('');
+function delSvcByIdx(idx){
+  let keys=Object.keys(D.prices);
+  if(!keys[idx]) return;
+  let name=keys[idx];
+  delete D.prices[name];
+  if(cart[name]) delete cart[name];
+  save();
+  renderSvcManage();
+  toast(`"${name}" removed`,'ok');
 }
 
 function addSvc(){
-  const name = document.getElementById('nSvcName').value.trim();
-  const rate = Number(document.getElementById('nSvcRate').value) || 0;
-  if(!name){ toast('⚠️ Service ka naam likhein!', '#d97706'); return; }
-  
-  const newSvcs = [...svcs, {name, rate}];
-  
-  set(ref(db, 'services'), newSvcs).then(() => {
-    document.getElementById('nSvcName').value=''; document.getElementById('nSvcRate').value='';
-    toast('✅ Service Jod Di Gayi!', '#059669');
-    lines = []; addLine(); 
+  let name=$('newSvcName').value.trim();
+  let price=+$('newSvcPrice').value||0;
+  if(!name){toast('Service name likhein','er');return}
+  if(D.prices[name]!==undefined){toast('Pehle se maujood hai','er');return}
+
+  D.prices[name]=price;
+  save();
+  $('newSvcName').value='';
+  $('newSvcPrice').value='';
+  renderSvcManage();
+  toast(`"${name}" added ✅`,'ok');
+}
+
+function saveSettings(){
+  D.settings={name:$('setName').value.trim()||'Arpana Jan Seva Kendra',sub:$('setSub').value.trim()};
+  save();
+  toast('Details Saved ✅','ok');
+}
+
+// EXPENSES
+function toggleExpUtrField(){
+  let m = $('expM').value;
+  $('expUtrBox').style.display = (m === 'Cash') ? 'none' : 'block';
+}
+
+function saveExp(){
+  let t = $('expT').value.trim();
+  let a = +$('expA').value;
+  if(!t || !a || a <= 0){
+    toast('विवरण और राशि दोनों भरें','er');
+    return;
+  }
+
+  let m = $('expM').value;
+  let receiver = ($('expReceiver').value || '').trim();
+  let utr = ($('expUtr').value || '').trim();
+
+  D.expenses.push({
+    id: String(Date.now() + Math.random().toString(36).slice(2, 6)),
+    date: $('expD').value || today(),
+    title: t,
+    amount: a,
+    method: m,
+    receiver: receiver,
+    utr: (m === 'Cash' ? '' : utr)
   });
+
+  save();
+  toast('Expense saved ✅', 'ok');
+
+  $('expT').value = '';
+  $('expA').value = '';
+  $('expReceiver').value = '';
+  $('expUtr').value = '';
 }
 
-function delSvc(i){
-  if(!confirm('Is service ko list se hatayein?')) return;
-  const newSvcs = [...svcs];
-  newSvcs.splice(i, 1);
-  
-  set(ref(db, 'services'), newSvcs).then(() => {
-    toast('🗑️ Service Removed', '#dc2626');
-    lines = []; addLine();
-  });
+function delExp(id){
+  D.expenses = D.expenses.filter(x => x.id !== id);
+  save();
+  toast('Expense deleted');
 }
 
-function toast(msg, bg){
-  const t = document.getElementById('toast');
-  t.textContent = msg; t.style.background = bg; t.classList.add('show');
-  setTimeout(()=>t.classList.remove('show'), 2500);
+function renderExpenses(){
+  let mon = today().slice(0,7);
+  $('expMon').textContent = money(sumA(D.expenses.filter(e => e.date.startsWith(mon)), e => e.amount));
+  $('expAll').textContent = money(sumA(D.expenses, e => e.amount));
+
+  let sorted = D.expenses.length ? [...D.expenses].sort((a,b) => b.date.localeCompare(a.date)) : [];
+
+  let mList = $('expMobileList');
+  if(!sorted.length){
+    mList.innerHTML = '<div class="empty">कोई खर्च दर्ज नहीं है।</div>';
+  } else {
+    mList.innerHTML = sorted.map(e => `
+      <div class="exp-item-card">
+        <div class="exp-item-top">
+          <span class="exp-item-title">${safe(e.title)}</span>
+          <span class="exp-item-amt">${money(e.amount)}</span>
+        </div>
+        <div class="exp-item-meta">
+          <span>📅 ${e.date} ${e.receiver ? `• 👤 <b>${safe(e.receiver)}</b>` : ''}</span>
+          <div style="display:flex;align-items:center;gap:6px">
+            <span class="exp-item-mode">${safe(e.method)}</span>
+            <button class="exp-del-btn" onclick="delExp('${e.id}')">
+              <span class="ms" style="font-size:14px">delete</span>
+            </button>
+          </div>
+        </div>
+        ${e.utr ? `<div><span class="utr-tag">UTR: ${safe(e.utr)}</span></div>` : ''}
+      </div>
+    `).join('');
+  }
+
+  let dBody = $('expDesktopBody');
+  if(!sorted.length){
+    dBody.innerHTML = '<tr><td colspan="6" class="empty">No expenses added yet.</td></tr>';
+  } else {
+    dBody.innerHTML = sorted.map(e => `
+      <tr>
+        <td>${e.date}</td>
+        <td><strong>${safe(e.title)}</strong></td>
+        <td>${e.receiver ? `👤 ${safe(e.receiver)}` : '<span style="color:var(--muted)">—</span>'}</td>
+        <td>
+          <span style="font-weight:700">${safe(e.method)}</span>
+          ${e.utr ? `<br><span class="utr-tag">UTR: ${safe(e.utr)}</span>` : ''}
+        </td>
+        <td style="font-weight:900;color:var(--red)">${money(e.amount)}</td>
+        <td><button class="btn btn-d btn-sm" onclick="delExp('${e.id}')"><span class="ms" style="font-size:16px">close</span></button></td>
+      </tr>
+    `).join('');
+  }
 }
 
-setInterval(()=>{
-  const d=new Date();
-  document.getElementById('clk').textContent=d.toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'});
-  document.getElementById('cdt').textContent=d.toLocaleDateString('en-IN',{weekday:'short',day:'2-digit',month:'short'});
-},1000);
+// REPORTS
+function applyReportFilter(type){
+  document.querySelectorAll('.f-btn').forEach(b=>b.classList.remove('active'));
+  let t=today();
+  if(type==='today'){
+    $('fBtnToday').classList.add('active');
+    $('repFrom').value=t;$('repTo').value=t;
+  }else if(type==='yesterday'){
+    $('fBtnYesterday').classList.add('active');
+    let y=getYesterday();$('repFrom').value=y;$('repTo').value=y;
+  }else if(type==='thisMonth'){
+    $('fBtnThisMonth').classList.add('active');
+    $('repFrom').value=t.slice(0,7)+'-01';$('repTo').value=t;
+  }else if(type==='lastMonth'){
+    $('fBtnLastMonth').classList.add('active');
+    let d=new Date();d.setDate(1);d.setMonth(d.getMonth()-1);
+    let y=d.getFullYear(),m=String(d.getMonth()+1).padStart(2,'0');
+    let lastDay=new Date(y,d.getMonth()+1,0).getDate();
+    $('repFrom').value=`${y}-${m}-01`;$('repTo').value=`${y}-${m}-${lastDay}`;
+  }else if(type==='thisYear'){
+    $('fBtnThisYear').classList.add('active');
+    let y=new Date().getFullYear();
+    $('repFrom').value=`${y}-01-01`;$('repTo').value=`${y}-12-31`;
+  }
+  renderReportData();
+}
 
-// App initialization
-addLine(); 
+function onCustomDateChange(){
+  document.querySelectorAll('.f-btn').forEach(b=>b.classList.remove('active'));
+  renderReportData();
+}
+
+function renderReportData(){
+  let fr=$('repFrom').value||today(),to=$('repTo').value||today();
+  if(fr>to){let tmp=fr;fr=to;to=tmp;$('repFrom').value=fr;$('repTo').value=to}
+
+  let es=D.entries.filter(e=>e.date>=fr&&e.date<=to);
+  let xs=D.expenses.filter(e=>e.date>=fr&&e.date<=to);
+  let ps=(D.payments||[]).filter(p=>p.date>=fr&&p.date<=to);
+
+  let rec=0,cash=0,upi=0;
+  es.forEach(e=>{let a=+e.paid||0,m=e.method||'Cash';rec+=a;if(m==='Cash')cash+=a;else if(m==='UPI')upi+=a});
+  ps.forEach(p=>{let a=+p.amount||0,m=p.method||'Cash';rec+=a;if(m==='Cash')cash+=a;else if(m==='UPI')upi+=a});
+
+  let totSales=sumA(es,e=>e.total);
+  let totDisc=sumA(es,e=>e.discount||0);
+  let exp=sumA(xs,e=>e.amount);
+  let totDue=sumA(es,due);
+  let net=rec-exp;
+
+  $('repCards').innerHTML=[
+    ['Total Sales (बिक्री)',money(totSales),'var(--blue)'],
+    ['Total Received',money(rec),'var(--green)'],
+    ['Total Discount (छूट)',money(totDisc),'var(--amber)'],
+    ['Cash Received',money(cash),''],
+    ['UPI Received',money(upi),''],
+    ['Expenses (कुल खर्च)',money(exp),'var(--amber)'],
+    ['Period Due (उधारी)',money(totDue),'var(--red)'],
+    ['Net Profit (शुद्ध कमाई)',money(net),net>=0?'var(--green)':'var(--red)']
+  ].map(([l,v,c])=>`<div class="r-card"><small>${l}</small><strong${c?` style="color:${c}"`:''}>${v}</strong></div>`).join('');
+
+  let mp={};
+  es.forEach(e=>{(e.services||[]).forEach(s=>{if(!mp[s.name])mp[s.name]={count:0,rev:0};mp[s.name].count+=s.qty||1;mp[s.name].rev+=s.sub||0})});
+  let arr=Object.entries(mp).sort((a,b)=>b[1].rev-a[1].rev);
+  $('svcReport').innerHTML=arr.length?`<div class="tbl-wrap"><table><thead><tr><th>Service Name</th><th>Count</th><th>Revenue</th></tr></thead><tbody>`+arr.map(([n,v])=>`<tr><td style="font-weight:700">${safe(n)}</td><td>${v.count}</td><td style="color:var(--green);font-weight:700">${money(v.rev)}</td></tr>`).join('')+'</tbody></table></div>':'<div class="empty">No services in this date range.</div>';
+}
+
+function backupJSON(){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(D,null,2)],{type:'application/json'}));a.download='arpana-backup-'+today()+'.json';a.click()}
+$('restoreF').addEventListener('change',async ev=>{
+  let f=ev.target.files[0];if(!f)return;
+  try{let d=JSON.parse(await f.text());if(!Array.isArray(d.entries))throw 0;D={...d};if(!D.prices)D.prices={...DEF};if(!D.payments)D.payments=[];if(!D.expenses)D.expenses=[];if(!D.sid)D.sid=ruid();save();toast('Backup restored ✅','ok')}
+  catch(e){toast('Invalid file format','er')}ev.target.value='';
+});
+function wipeData(){D={entries:[],payments:[],expenses:[],prices:{...DEF},settings:D.settings,sid:D.sid};save();toast('All Data Cleared')}
+
+loadLocal();
+if(!D.sid)D.sid=ruid();
+if(!D.prices)D.prices={...DEF};
+$('expD').value=today();
+$('repFrom').value=today().slice(0,7)+'-01';
+$('repTo').value=today();
+render();
+
+initFirebaseSync();
 </script>
 </body>
 </html>
