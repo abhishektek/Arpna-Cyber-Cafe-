@@ -141,9 +141,17 @@ section.active{display:block}
 .ci-price-box{display:flex;align-items:center;gap:4px}
 .ci-rate-lbl{font-size:11px;font-weight:700;color:var(--muted)}
 .ci-pr{width:60px;padding:5px 6px;border:1.5px solid var(--line);border-radius:7px;font:700 13px inherit;text-align:center;color:var(--ink);background:#fff}
-.qb{display:flex;align-items:center;gap:6px;flex-shrink:0}
-.qbb{width:28px;height:28px;border-radius:7px;background:#e0e8f8;color:var(--blue);border:0;cursor:pointer;font-size:16px;font-weight:800;display:grid;place-items:center}
-.qbn{font-size:14px;font-weight:800;min-width:20px;text-align:center}
+
+/* 🔢 EDITABLE QUANTITY BOX */
+.qb{display:flex;align-items:center;gap:4px;flex-shrink:0;background:#fff;padding:2px 4px;border:1.5px solid var(--line);border-radius:8px}
+.qbb{width:26px;height:26px;border-radius:6px;background:#e0e8f8;color:var(--blue);border:0;cursor:pointer;font-size:16px;font-weight:800;display:grid;place-items:center;transition:background .1s}
+.qbb:active{background:var(--blue);color:#fff}
+.qbn-inp{
+  width:42px;border:0;outline:none;background:transparent;
+  font:900 14px inherit;text-align:center;color:var(--ink);padding:2px 0;
+}
+.qbn-inp::-webkit-outer-spin-button,
+.qbn-inp::-webkit-inner-spin-button {-webkit-appearance:none;margin:0}
 .ci-sub{font-size:14px;font-weight:800;color:var(--blue);text-align:right}
 
 /* BILL FOOTER */
@@ -161,8 +169,7 @@ section.active{display:block}
 /* CASH GIVEN & CHANGE RETURN CALCULATOR */
 .change-calc-box{
   background:#f0fdf4;border:1.5px dashed #86efac;border-radius:10px;
-  padding:8px 10px;margin-bottom:10px;display:flex;flex-direction:column;gap:6px;
-}
+  padding:8px 10px;margin-bottom:10px;display:flex;flex-direction:column;gap:6px}
 .change-top-row{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px}
 .change-lbl{font-size:12px;font-weight:800;color:#166534;display:flex;align-items:center;gap:3px}
 .change-chips{display:flex;gap:4px;align-items:center}
@@ -366,8 +373,9 @@ th{background:#f6f8fc;color:#536078;font-weight:700;font-size:11px}
   .ci{padding:14px 16px;gap:10px;margin-bottom:12px;border-radius:12px}
   .ci-name{font-size:16px}
   .ci-pr{width:75px;padding:7px 8px;font-size:15px}
-  .qbb{width:34px;height:34px;font-size:20px;border-radius:8px}
-  .qbn{font-size:16px;min-width:28px}
+  .qb{padding:3px 6px}
+  .qbb{width:30px;height:30px;font-size:18px}
+  .qbn-inp{width:52px;font-size:16px}
   .ci-sub{font-size:17px}
 
   .bill-foot{padding:18px 20px}
@@ -1288,6 +1296,28 @@ function chgQtyByIdx(idx, d){
   renderCart();
 }
 
+// ✍️ TYPE CUSTOM QUANTITY (15, 20, ETC.)
+function setQtyDirect(idx, val){
+  let arr = cartArr();
+  if(!arr[idx]) return;
+  let name = arr[idx].name;
+  let n = parseInt(val, 10);
+  if(isNaN(n) || n <= 0){
+    delete cart[name];
+    renderCart();
+  } else {
+    cart[name].qty = n;
+    // Update live subtotal & final bill without closing input focus
+    let sub = n * cart[name].price;
+    let card = document.querySelectorAll('.ci')[idx];
+    if(card){
+      let subEl = card.querySelector('.ci-sub');
+      if(subEl) subEl.textContent = money(sub);
+    }
+    renderCartTotals();
+  }
+}
+
 function delFromCartByIdx(idx){
   let arr = cartArr();
   if(!arr[idx]) return;
@@ -1421,9 +1451,12 @@ function renderCart(){
             onchange="updPriceByIdx(${i},this.value)" title="Change price">
         </div>
         <div class="qb">
-          <button type="button" class="qbb" onclick="chgQtyByIdx(${i},-1)">−</button>
-          <span class="qbn">${c.qty}</span>
-          <button type="button" class="qbb" onclick="chgQtyByIdx(${i},1)">+</button>
+          <button type="button" class="qbb" onclick="chgQtyByIdx(${i},-1)" title="Minus">−</button>
+          <input type="number" class="qbn-inp" min="1" step="1" value="${c.qty}"
+            oninput="setQtyDirect(${i}, this.value)"
+            onchange="renderCart()"
+            title="Type custom quantity">
+          <button type="button" class="qbb" onclick="chgQtyByIdx(${i},1)" title="Plus">+</button>
         </div>
         <span class="ci-sub">${money(c.sub)}</span>
       </div>
@@ -1774,7 +1807,7 @@ function printReportPDF(){
   let fr = $('repFrom').value || today(), to = $('repTo').value || today();
   if(fr > to){ let tmp = fr; fr = to; to = tmp; }
 
-  let es = toArr(D.entries).filter(e => e && e.date && e.date >= fr && e.date <= to).sort((a,b) => String(a.date || '').localeCompare(String(b.date || '')));
+  let es = toArr(D.entries).filter(e => e && e.date && e.date >= fr && e.date <= to).sort((a,b) => String(a.date || '').localeCompare(String(a.date || '')));
   let xs = toArr(D.expenses).filter(e => e && e.date && e.date >= fr && e.date <= to).sort((a,b) => String(a.date || '').localeCompare(String(b.date || '')));
 
   let rec = 0, cash = 0, upi = 0;
