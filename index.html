@@ -6,7 +6,10 @@
 <meta name="theme-color" content="#0d1b35">
 <title>Arpana Jan Seva Kendra</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,600,0,0" />
+
+<!-- FIREBASE COMPAT SDKs (App, Auth & Database) -->
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-database-compat.js"></script>
 
 <style>
@@ -24,7 +27,41 @@ body{
 }
 .ms{font-family:'Material Symbols Rounded';font-size:20px;line-height:1;display:inline-block;vertical-align:middle}
 
-/* HEADER (NO INSTALL BUTTON) */
+/* LOGIN SCREEN STYLES */
+#authScreen{
+  position:fixed;inset:0;background:linear-gradient(135deg,#0d1b35,#1e3a8a);
+  z-index:9999;display:flex;align-items:center;justify-content:center;padding:16px;
+}
+.login-card{
+  background:#fff;border-radius:20px;padding:32px 24px;width:100%;max-width:390px;
+  box-shadow:0 12px 35px rgba(0,0,0,0.3);text-align:center;
+}
+.login-logo{
+  width:60px;height:60px;border-radius:15px;background:var(--blue);
+  color:#fff;font-size:28px;font-weight:900;display:grid;place-items:center;
+  margin:0 auto 14px;box-shadow:0 6px 16px rgba(36,87,214,0.35);
+}
+.login-card h2{font-size:20px;font-weight:900;color:var(--ink);margin-bottom:4px}
+.login-card p{font-size:12px;color:var(--muted);margin-bottom:22px}
+.login-field{display:flex;flex-direction:column;gap:5px;text-align:left;margin-bottom:14px}
+.login-field label{font-size:11px;font-weight:700;color:#475569;text-transform:uppercase}
+.login-field input{
+  width:100%;padding:13px 14px;border:1.5px solid var(--line);border-radius:10px;
+  font-size:14px;outline:none;transition:border-color .15s;
+}
+.login-field input:focus{border-color:var(--blue);box-shadow:0 0 0 3px #2457d615}
+.login-btn{
+  width:100%;padding:14px;background:var(--blue);color:#fff;border:0;
+  border-radius:11px;font-size:15px;font-weight:800;cursor:pointer;
+  margin-top:6px;display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  transition:all .15s;
+}
+.login-btn:active{transform:scale(0.98)}
+.login-err{font-size:12px;color:var(--red);font-weight:700;margin-top:10px;display:none;padding:6px;background:var(--rlt);border-radius:6px}
+
+/* MAIN APP WRAPPER */
+#appWrapper{display:none}
+
 .hdr{
   background:linear-gradient(135deg,#0d1b35,#1e3a8a);color:#fff;
   padding:calc(28px + env(safe-area-inset-top, 0px)) 16px 12px;
@@ -36,14 +73,19 @@ body{
 .brand h1{font-size:16px;font-weight:800;line-height:1.2}
 .brand p{font-size:10px;color:#c5d5f8;margin-top:1px}
 .hdr-r{display:flex;align-items:center;gap:10px;font-size:11px;color:#c5d5f8;text-align:right}
-.net-dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:4px;vertical-align:middle}
-.net-dot.online{background:#22c55e;box-shadow:0 0 6px #22c55e}
-.net-dot.offline{background:#ef4444;box-shadow:0 0 6px #ef4444}
-.net-dot.syncing{background:#eab308;box-shadow:0 0 6px #eab308}
+.net-status-pill{
+  display:inline-flex;align-items:center;gap:5px;cursor:pointer;
+  padding:4px 8px;border-radius:20px;background:rgba(255,255,255,0.1);
+  border:1px solid rgba(255,255,255,0.2);font-weight:700;
+}
+.net-dot{display:inline-block;width:9px;height:9px;border-radius:50%}
+.net-dot.online{background:#22c55e;box-shadow:0 0 7px #22c55e}
+.net-dot.offline{background:#ef4444;box-shadow:0 0 7px #ef4444}
+.net-dot.syncing{background:#eab308;box-shadow:0 0 7px #eab308}
+.hdr-logout{background:#ffffff15;border:1px solid #ffffff30;color:#fff;padding:5px 8px;border-radius:8px;cursor:pointer;display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:700}
 
 .wrap{width:100%;max-width:1600px;margin:auto;padding:14px 14px 90px}
 
-/* TABS */
 .tabs{display:flex;gap:7px;margin-bottom:14px;overflow-x:auto;scrollbar-width:none}
 .tabs::-webkit-scrollbar{display:none}
 .tab{
@@ -56,7 +98,14 @@ body{
 section{display:none}
 section.active{display:block}
 
-/* GRID & CARDS */
+.quick-chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.q-chip{
+  background:#f1f5f9;border:1px solid #cbd5e1;padding:6px 10px;border-radius:20px;
+  font-size:12px;font-weight:700;color:#334155;cursor:pointer;display:inline-flex;align-items:center;gap:4px;
+}
+.q-chip:active{background:var(--blt);border-color:var(--blue);color:var(--blue);transform:scale(0.96)}
+.q-chip-pr{background:#e2e8f0;padding:2px 6px;border-radius:10px;font-size:11px}
+
 .home-grid{display:grid;grid-template-columns:1fr;gap:14px;align-items:start}
 .bill-card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh)}
 .search-wrap{padding:14px 14px 0}
@@ -99,13 +148,41 @@ section.active{display:block}
 
 /* BILL FOOTER */
 .bill-foot{padding:12px 14px;border-top:1px solid var(--line);background:#fafcff}
-.disc-box{display:flex;justify-content:space-between;align-items:center;gap:8px;background:#fff;border:1.5px dashed #cbd5e1;border-radius:10px;padding:8px 10px;margin-bottom:10px;flex-wrap:wrap}
+
+/* DISCOUNT BOX */
+.disc-box{display:flex;justify-content:space-between;align-items:center;gap:8px;background:#fff;border:1.5px dashed #cbd5e1;border-radius:10px;padding:8px 10px;margin-bottom:8px;flex-wrap:wrap}
 .disc-lbl{font-size:12px;font-weight:800;color:#475569;display:flex;align-items:center;gap:4px}
 .disc-chips{display:flex;gap:4px;align-items:center}
 .d-chip{background:#f1f5f9;border:1px solid #cbd5e1;color:#334155;border-radius:6px;padding:3px 7px;font:800 11px inherit;cursor:pointer}
-.d-chip:hover{background:var(--amber);color:#fff;border-color:var(--amber)}
+.d-chip:hover,.d-chip.active{background:var(--amber);color:#fff;border-color:var(--amber)}
 .disc-inp-wrap{display:flex;align-items:center;gap:3px}
 .disc-inp{width:60px;padding:4px 6px;border:1.5px solid #cbd5e1;border-radius:7px;font:800 13px inherit;text-align:center;color:var(--amber);background:#fff}
+
+/* CASH GIVEN & CHANGE RETURN CALCULATOR */
+.change-calc-box{
+  background:#f0fdf4;border:1.5px dashed #86efac;border-radius:10px;
+  padding:8px 10px;margin-bottom:10px;display:flex;flex-direction:column;gap:6px;
+}
+.change-top-row{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px}
+.change-lbl{font-size:12px;font-weight:800;color:#166534;display:flex;align-items:center;gap:3px}
+.change-chips{display:flex;gap:4px;align-items:center}
+.c-chip{
+  background:#fff;border:1px solid #86efac;color:#15803d;
+  border-radius:6px;padding:3px 7px;font:800 11px inherit;cursor:pointer;
+  transition:all .12s;
+}
+.c-chip:hover,.c-chip.active{background:#15803d;color:#fff;border-color:#15803d}
+.change-bot-row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.cash-given-inp{
+  width:84px;padding:5px 8px;border:1.5px solid #86efac;border-radius:7px;
+  font:900 14px inherit;text-align:center;color:#15803d;background:#fff;
+}
+.cash-given-inp:focus{outline:none;border-color:#16a34a}
+.change-return-badge{
+  font-size:13px;font-weight:900;color:#166534;background:#dcfce7;
+  padding:5px 10px;border-radius:8px;border:1px solid #86efac;
+}
+.change-return-badge.due{color:#b91c1c;background:#fee2e2;border-color:#fecaca}
 
 .tot-sub-row{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--muted);font-weight:700;margin-bottom:3px}
 .tot-row{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px}
@@ -119,7 +196,7 @@ section.active{display:block}
   box-shadow:0 3px 10px rgba(0,0,0,0.08);transition:all .15s;
 }
 .pay-act-btn .ms{font-size:18px}
-.pay-act-btn:disabled{opacity:.3;cursor:not-allowed}
+.pay-act-btn:disabled{opacity:.35;cursor:not-allowed}
 .btn-cash{background:var(--green)}
 .btn-upi{background:var(--blue)}
 .btn-udhar{background:var(--red)}
@@ -186,7 +263,6 @@ section.active{display:block}
 .cg{color:var(--green);font-weight:700}
 .cred{color:var(--red);font-weight:800}
 
-/* SHARE CHOICE MODAL STYLES */
 .share-choice-grid{display:flex;flex-direction:column;gap:10px;margin-top:10px}
 .share-opt-btn{
   display:flex;align-items:center;gap:12px;padding:14px 16px;border-radius:12px;
@@ -239,13 +315,13 @@ th{background:#f6f8fc;color:#536078;font-weight:700;font-size:11px}
 .btn{font:700 13px/1 inherit;cursor:pointer;border:0;border-radius:9px;padding:10px 15px;min-height:38px;display:inline-flex;align-items:center;justify-content:center;gap:5px}
 .btn-p{background:var(--blue);color:#fff}
 .btn-s{background:var(--blt);color:#2249a2}
-.btn-g{background:var(--glt);color:var(--green)}
+.btn-g{background:var(--green);color:#fff}
 .btn-d{background:var(--rlt);color:var(--red)}
 .btn-a{background:var(--alt);color:var(--amber)}
 .btn-sm{padding:6px 11px;font-size:12px;min-height:auto}
 .w100{width:100%}
 
-.toast{position:fixed;bottom:78px;left:50%;transform:translateX(-50%) translateY(8px);background:#14213d;color:#fff;padding:10px 18px;border-radius:9px;font-size:13px;font-weight:700;z-index:300;opacity:0;transition:all .22s;pointer-events:none;max-width:88vw;text-align:center}
+.toast{position:fixed;bottom:78px;left:50%;transform:translateX(-50%) translateY(8px);background:#14213d;color:#fff;padding:10px 18px;border-radius:9px;font-size:13px;font-weight:700;z-index:99999;opacity:0;transition:all .22s;pointer-events:none;max-width:88vw;text-align:center}
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 .toast.ok{background:var(--green)}.toast.er{background:var(--red)}
 
@@ -258,7 +334,7 @@ th{background:#f6f8fc;color:#536078;font-weight:700;font-size:11px}
 .uid-tag{font-family:monospace;font-size:9px;background:#f0f4fa;border:1px solid var(--line);padding:1px 4px;border-radius:4px;color:var(--muted)}
 .utr-tag{font-family:monospace;font-size:10px;background:#eef2ff;color:#3730a3;border:1px solid #c7d2fe;padding:2px 5px;border-radius:4px;display:inline-block}
 
-/* 💻 2. COMPUTER / PC ENHANCEMENT */
+/* 💻 PC STYLES */
 @media(min-width: 900px){
   .hdr{padding:16px 28px !important}
   .wrap{max-width:1550px;padding:22px 28px 30px}
@@ -296,6 +372,7 @@ th{background:#f6f8fc;color:#536078;font-weight:700;font-size:11px}
 
   .bill-foot{padding:18px 20px}
   .disc-box{padding:12px 14px}
+  .change-calc-box{padding:12px 14px}
   .tot-val{font-size:36px}
   .pay-btn-grid{gap:12px}
   .pay-act-btn{padding:18px 10px;font-size:17px;border-radius:12px}
@@ -324,75 +401,61 @@ th{background:#f6f8fc;color:#536078;font-weight:700;font-size:11px}
   .dlg,.det-dlg{border-radius:16px;max-height:86vh}
 }
 
-/* ========================================================================= */
-/* 🖨️ PERFECT A4 SIZE PRINT & PDF STYLING                                   */
-/* ========================================================================= */
+/* A4 PRINT */
 #printArea{display:none}
 @media print{
-  @page{
-    size:A4 portrait;
-    margin:12mm 10mm;
-  }
-  html,body{
-    width:210mm !important;
-    background:#fff !important;
-    color:#000 !important;
-    font-size:10pt !important;
-    margin:0 !important;
-    padding:0 !important;
-  }
+  @page{size:A4 portrait;margin:12mm 10mm;}
+  html,body{width:210mm !important;background:#fff !important;color:#000 !important;font-size:10pt !important;margin:0 !important;padding:0 !important;}
   body > *:not(#printArea){display:none !important}
-  #printArea{
-    display:block !important;
-    width:100% !important;
-    padding:0 !important;
-  }
-  .print-header{
-    text-align:center;
-    border-bottom:2.5px solid #0f172a;
-    padding-bottom:10px;
-    margin-bottom:14px;
-  }
-  .print-header h1{font-size:18pt;font-weight:900;margin-bottom:3px;letter-spacing:-0.3px}
+  #printArea{display:block !important;width:100% !important;padding:0 !important;}
+  .print-header{text-align:center;border-bottom:2.5px solid #0f172a;padding-bottom:10px;margin-bottom:14px;}
+  .print-header h1{font-size:18pt;font-weight:900;margin-bottom:3px;}
   .print-header p{font-size:10pt;color:#334155}
-  .print-meta{
-    display:flex;justify-content:space-between;
-    font-size:9.5pt;font-weight:bold;margin-bottom:14px;
-    border-bottom:1px dashed #94a3b8;padding-bottom:6px;
-  }
-  .print-grid{
-    display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:16px;
-  }
-  .print-box{
-    border:1.5px solid #334155;padding:8px 6px;text-align:center;border-radius:6px;
-  }
+  .print-meta{display:flex;justify-content:space-between;font-size:9.5pt;font-weight:bold;margin-bottom:14px;border-bottom:1px dashed #94a3b8;padding-bottom:6px;}
+  .print-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:16px;}
+  .print-box{border:1.5px solid #334155;padding:8px 6px;text-align:center;border-radius:6px;}
   .print-box small{font-size:8pt;text-transform:uppercase;display:block;color:#475569;font-weight:bold}
   .print-box strong{font-size:12.5pt;display:block;margin-top:3px;color:#0f172a}
-  .print-sec-title{
-    font-size:11pt;font-weight:900;margin:14px 0 6px;
-    border-left:4px solid #0f172a;padding-left:8px;text-transform:uppercase;
-  }
-  .print-table{
-    width:100%;border-collapse:collapse;margin-top:6px;margin-bottom:14px;page-break-inside:auto;
-  }
+  .print-sec-title{font-size:11pt;font-weight:900;margin:14px 0 6px;border-left:4px solid #0f172a;padding-left:8px;text-transform:uppercase;}
+  .print-table{width:100%;border-collapse:collapse;margin-top:6px;margin-bottom:14px;page-break-inside:auto;}
   .print-table tr{page-break-inside:avoid;page-break-after:auto}
-  .print-table th,.print-table td{
-    border:1px solid #334155;padding:6px 8px;font-size:9pt;text-align:left;
-  }
-  .print-table th{
-    background:#e2e8f0 !important;color:#0f172a !important;font-weight:900;
-    -webkit-print-color-adjust:exact;print-color-adjust:exact;
-  }
-  .print-footer{
-    text-align:center;font-size:8.5pt;color:#64748b;margin-top:24px;
-    border-top:1px dashed #94a3b8;padding-top:8px;
-  }
+  .print-table th,.print-table td{border:1px solid #334155;padding:6px 8px;font-size:9pt;text-align:left;}
+  .print-table th{background:#e2e8f0 !important;color:#0f172a !important;font-weight:900;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+  .print-footer{text-align:center;font-size:8.5pt;color:#64748b;margin-top:24px;border-top:1px dashed #94a3b8;padding-top:8px;}
 }
 </style>
 </head>
 <body>
 
-<!-- CLEAN HEADER -->
+<!-- 🔒 ONLY LOGIN SCREEN (NO SIGNUP) -->
+<div id="authScreen">
+  <div class="login-card">
+    <div class="login-logo">अ</div>
+    <h2>Arpana Jan Seva Kendra</h2>
+    <p>Authorized Admin Login Only</p>
+
+    <form onsubmit="handleLogin(event)">
+      <div class="login-field">
+        <label>Email Address</label>
+        <input type="email" id="loginEmail" placeholder="admin@arpana.com" required autocomplete="username">
+      </div>
+      <div class="login-field">
+        <label>Password</label>
+        <input type="password" id="loginPassword" placeholder="••••••••" required autocomplete="current-password">
+      </div>
+
+      <button type="submit" class="login-btn" id="loginBtn">
+        <span class="ms">lock_open</span> Login to Register
+      </button>
+
+      <div class="login-err" id="loginErr"></div>
+    </form>
+  </div>
+</div>
+
+<!-- 📦 APP MAIN CONTAINER -->
+<div id="appWrapper">
+
 <header class="hdr">
 <div class="hdr-in">
   <div class="brand">
@@ -405,11 +468,14 @@ th{background:#f6f8fc;color:#536078;font-weight:700;font-size:11px}
   <div class="hdr-r">
     <div class="hdr-meta">
       <div id="todayLbl"></div>
-      <div style="font-family:monospace;color:#93c5fd;font-size:10px">
-        <span class="net-dot online" id="netDot" title="Sync Status"></span>
-        <span id="sidLbl"></span>
+      <div style="font-family:monospace;color:#93c5fd;font-size:10px;margin-top:2px">
+        <span class="net-status-pill" onclick="checkSyncAlert()">
+          <span class="net-dot online" id="netDot"></span>
+          <span id="sidLbl"></span>
+        </span>
       </div>
     </div>
+    <button class="hdr-logout" onclick="handleLogout()" title="Logout"><span class="ms" style="font-size:16px">logout</span> Logout</button>
   </div>
 </div>
 </header>
@@ -418,20 +484,22 @@ th{background:#f6f8fc;color:#536078;font-weight:700;font-size:11px}
 <div id="printArea"></div>
 
 <main class="wrap">
-<!-- TOP TABS -->
 <nav class="tabs">
-  <button class="tab active" data-tab="home"><span class="ms">point_of_sale</span> Home</button>
-  <button class="tab" data-tab="records"><span class="ms">receipt_long</span> Register</button>
-  <button class="tab" data-tab="expenses"><span class="ms">payments</span> Expenses</button>
-  <button class="tab" data-tab="reports"><span class="ms">bar_chart</span> Reports</button>
-  <button class="tab" data-tab="settings"><span class="ms">settings</span> Settings</button>
+  <button class="tab active" data-tab="home" onclick="go('home')"><span class="ms">point_of_sale</span> Home</button>
+  <button class="tab" data-tab="records" onclick="go('records')"><span class="ms">receipt_long</span> Register</button>
+  <button class="tab" data-tab="expenses" onclick="go('expenses')"><span class="ms">payments</span> Expenses</button>
+  <button class="tab" data-tab="reports" onclick="go('reports')"><span class="ms">bar_chart</span> Reports</button>
+  <button class="tab" data-tab="settings" onclick="go('settings')"><span class="ms">settings</span> Settings</button>
 </nav>
 
-<!-- ================= SECTION: HOME ================= -->
+<!-- HOME -->
 <section id="home" class="active">
 <div class="home-grid">
   <div class="bill-card">
     <div class="search-wrap">
+      <div style="font-size:11px;font-weight:800;color:var(--muted);text-transform:uppercase;margin-bottom:6px">Quick 1-Click Add:</div>
+      <div class="quick-chips" id="quickChips"></div>
+
       <div class="search-box">
         <span class="ms s-ico">search</span>
         <input class="search-inp" id="svcIn" type="text" placeholder="Type service... (Photo, PAN, Aadhaar)" autocomplete="off">
@@ -441,11 +509,11 @@ th{background:#f6f8fc;color:#536078;font-weight:700;font-size:11px}
     <div class="drop" id="svcDrop"></div>
     
     <div class="cart-wrap">
-      <div id="cartWrap"><div class="cart-empty">Type and select a service above</div></div>
+      <div id="cartWrap"><div class="cart-empty">Type or tap a service above</div></div>
     </div>
 
-    <!-- CART FOOTER WITH QUICK DISCOUNT & PAYMENT BUTTONS -->
     <div class="bill-foot">
+      <!-- DISCOUNT BOX -->
       <div class="disc-box" id="discBox" style="display:none">
         <div class="disc-lbl">
           <span class="ms" style="font-size:16px;color:var(--amber)">sell</span>
@@ -460,6 +528,26 @@ th{background:#f6f8fc;color:#536078;font-weight:700;font-size:11px}
         <div class="disc-inp-wrap">
           <span style="font-size:12px;font-weight:700;color:var(--amber)">-₹</span>
           <input type="number" id="cartDiscInp" min="0" step="1" value="0" oninput="onDiscInput(this.value)" class="disc-inp">
+        </div>
+      </div>
+
+      <!-- 💵 CASH GIVEN / CHANGE RETURN CALCULATOR -->
+      <div class="change-calc-box" id="changeCalcBox" style="display:none">
+        <div class="change-top-row">
+          <span class="change-lbl"><span class="ms" style="font-size:16px;color:var(--green)">payments</span> Cash Given (ग्राहक ने दिया):</span>
+          <div class="change-chips">
+            <button type="button" class="c-chip" data-val="50" onclick="setCashGiven(50)">₹50</button>
+            <button type="button" class="c-chip" data-val="100" onclick="setCashGiven(100)">₹100</button>
+            <button type="button" class="c-chip" data-val="200" onclick="setCashGiven(200)">₹200</button>
+            <button type="button" class="c-chip" data-val="500" onclick="setCashGiven(500)">₹500</button>
+          </div>
+        </div>
+        <div class="change-bot-row">
+          <div style="display:flex;align-items:center;gap:3px">
+            <span style="font-size:13px;font-weight:800;color:#166534">₹</span>
+            <input type="number" id="cashGivenInp" placeholder="Note ₹" oninput="onCashGivenInput(this.value)" class="cash-given-inp">
+          </div>
+          <div class="change-return-badge" id="changeReturnBadge" style="display:none"></div>
         </div>
       </div>
 
@@ -510,7 +598,7 @@ th{background:#f6f8fc;color:#536078;font-weight:700;font-size:11px}
 </div>
 </section>
 
-<!-- ================= SECTION: REGISTER ================= -->
+<!-- REGISTER -->
 <section id="records">
 <div class="panel">
   <div class="ptitle"><span class="ms">receipt_long</span> Transaction Register</div>
@@ -531,7 +619,7 @@ th{background:#f6f8fc;color:#536078;font-weight:700;font-size:11px}
 </div>
 </section>
 
-<!-- ================= SECTION: EXPENSES ================= -->
+<!-- EXPENSES -->
 <section id="expenses">
 <div class="exp-stats-grid">
   <div class="exp-stat-card">
@@ -594,7 +682,7 @@ th{background:#f6f8fc;color:#536078;font-weight:700;font-size:11px}
 </div>
 </section>
 
-<!-- ================= SECTION: REPORTS ================= -->
+<!-- REPORTS -->
 <section id="reports">
 <div class="panel">
   <div class="ptitle"><span class="ms">insights</span> Reports & Analytics</div>
@@ -635,30 +723,54 @@ th{background:#f6f8fc;color:#536078;font-weight:700;font-size:11px}
 </div>
 </section>
 
-<!-- ================= SECTION: SETTINGS ================= -->
+<!-- SETTINGS -->
 <section id="settings">
 <div class="g2">
   <div class="panel">
     <div class="ptitle"><span class="ms">edit_note</span> Manage Services & Prices</div>
-    <p class="hint" style="margin-bottom:10px">Edit price directly or tap cross to remove.</p>
+    <p class="hint" style="margin-bottom:10px">Edit price directly or add/delete. Tap the green button below to save all changes to Firebase!</p>
+    
     <div class="svc-list" id="svcManage"></div>
+    
     <div class="add-row">
       <div><span class="lbl">Service Name</span><input id="newSvcName" placeholder="e.g. Voter ID" style="margin-top:3px"></div>
       <div><span class="lbl">Price ₹</span><input id="newSvcPrice" type="number" min="0" step="1" placeholder="50" style="margin-top:3px"></div>
       <button class="btn btn-p" style="align-self:flex-end" onclick="addSvc()"><span class="ms">add</span> Add</button>
     </div>
+
+    <!-- 💾 SAVE ALL TO FIREBASE BUTTON -->
+    <div style="margin-top:14px;border-top:1.5px dashed var(--line);padding-top:12px">
+      <button class="btn btn-g w100" style="padding:14px;font-size:15px;font-weight:900" onclick="saveAllServices()">
+        <span class="ms">cloud_upload</span> 💾 Save All to Firebase (क्लाउड में सेव करें)
+      </button>
+    </div>
   </div>
+
   <div>
+    <!-- LIVE CLOUD CONNECTION DIAGNOSTIC PANEL -->
+    <div class="panel" style="margin-bottom:14px">
+      <div class="ptitle"><span class="ms">sync</span> Cloud Database Status</div>
+      <div style="background:#f8fafd;border:1.5px solid var(--line);border-radius:10px;padding:12px;margin-bottom:10px">
+        <div style="display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:800;margin-bottom:6px">
+          <span>Connection:</span>
+          <span id="cloudStatusText" style="color:var(--red)">Checking...</span>
+        </div>
+        <div style="font-size:11px;color:var(--muted)" id="cloudErrorDetail">Connecting...</div>
+      </div>
+      <button class="btn btn-p w100" onclick="forceSyncTest()"><span class="ms">refresh</span> 🔄 Force Sync Now (अभी सिंक करें)</button>
+    </div>
+
     <div class="panel" style="margin-bottom:14px">
       <div class="ptitle"><span class="ms">storefront</span> Shop Info</div>
       <div class="field"><span class="lbl">Shop Name</span><input id="setName"></div>
       <div class="field"><span class="lbl">Tagline</span><input id="setSub"></div>
       <button class="btn btn-p" onclick="saveSettings()"><span class="ms">check</span> Save Details</button>
     </div>
+
     <div class="panel">
-      <div class="ptitle" style="color:var(--red)"><span class="ms" style="color:var(--red)">warning</span> Reset Data</div>
-      <p class="hint" style="margin-bottom:8px">Take backup before deleting!</p>
-      <button class="btn btn-d" onclick="wipeData()"><span class="ms">delete_forever</span> Delete All Data</button>
+      <div class="ptitle" style="color:var(--red)"><span class="ms" style="color:var(--red)">account_circle</span> Session & Logout</div>
+      <p class="hint" style="margin-bottom:10px">Sign out on this device:</p>
+      <button class="btn btn-d w100" onclick="handleLogout()"><span class="ms">logout</span> Logout From Device</button>
     </div>
   </div>
 </div>
@@ -667,11 +779,11 @@ th{background:#f6f8fc;color:#536078;font-weight:700;font-size:11px}
 
 <!-- BOTTOM BAR -->
 <div class="mbar">
-  <button class="active" data-tab="home"><span class="ms">point_of_sale</span>Home</button>
-  <button data-tab="records"><span class="ms">receipt_long</span>Register</button>
-  <button data-tab="expenses"><span class="ms">payments</span>Expense</button>
-  <button data-tab="reports"><span class="ms">bar_chart</span>Reports</button>
-  <button data-tab="settings"><span class="ms">settings</span>Settings</button>
+  <button class="active" data-tab="home" onclick="go('home')"><span class="ms">point_of_sale</span>Home</button>
+  <button data-tab="records" onclick="go('records')"><span class="ms">receipt_long</span>Register</button>
+  <button data-tab="expenses" onclick="go('expenses')"><span class="ms">payments</span>Expense</button>
+  <button data-tab="reports" onclick="go('reports')"><span class="ms">bar_chart</span>Reports</button>
+  <button data-tab="settings" onclick="go('settings')"><span class="ms">settings</span>Settings</button>
 </div>
 
 <!-- UDHAR DIALOG -->
@@ -724,7 +836,7 @@ th{background:#f6f8fc;color:#536078;font-weight:700;font-size:11px}
   <div class="det-body" id="detBody"></div>
   <div style="padding:12px 16px;border-top:1px solid var(--line);display:flex;gap:8px;justify-content:space-between;flex-shrink:0;flex-wrap:wrap">
     <div style="display:flex;gap:8px">
-      <button class="btn btn-p btn-sm" id="detShareBtn" onclick="openShareOptions()"><span class="ms">share</span> Share Receipt</button>
+      <button class="btn btn-p btn-sm" id="detShareBtn" onclick="openShareOptions()"><span class="ms">share</span> WhatsApp Receipt</button>
       <button class="btn btn-d btn-sm" id="detDelBtn"><span class="ms">delete</span> Delete</button>
     </div>
     <button class="btn btn-s btn-sm" onclick="closeDet()"><span class="ms">close</span> Close</button>
@@ -732,7 +844,7 @@ th{background:#f6f8fc;color:#536078;font-weight:700;font-size:11px}
 </div>
 </div>
 
-<!-- 📲 3-OPTION SHARE CHOICE MODAL (WhatsApp, WhatsApp Business, SMS) -->
+<!-- SHARE CHOICE MODAL -->
 <div class="ov" id="shareChoiceOv">
 <div class="dlg" style="max-width:400px">
   <div class="dlg-hd">
@@ -740,7 +852,7 @@ th{background:#f6f8fc;color:#536078;font-weight:700;font-size:11px}
     <button class="dlg-x" onclick="closeShareOptions()"><span class="ms">close</span></button>
   </div>
   <div class="dlg-body">
-    <p style="font-size:13px;color:var(--muted);margin-bottom:12px;font-weight:700">Choose how you want to send the receipt:</p>
+    <p style="font-size:13px;color:var(--muted);margin-bottom:12px;font-weight:700">Choose where to send the receipt:</p>
     <div class="share-choice-grid">
       <button type="button" class="share-opt-btn wa" onclick="triggerShareOption('whatsapp')">
         <span class="ms">chat</span>
@@ -762,7 +874,7 @@ th{background:#f6f8fc;color:#536078;font-weight:700;font-size:11px}
         <span class="ms">sms</span>
         <div>
           <div>Normal SMS</div>
-          <small style="font-size:11px;font-weight:600;opacity:0.8">Send as text SMS (No internet needed)</small>
+          <small style="font-size:11px;font-weight:600;opacity:0.8">Send text SMS directly</small>
         </div>
       </button>
     </div>
@@ -770,8 +882,12 @@ th{background:#f6f8fc;color:#536078;font-weight:700;font-size:11px}
 </div>
 </div>
 
+</div> <!-- /appWrapper -->
+
 <script>
-// FIREBASE CONFIGURATION
+// =========================================================================
+// 🌐 SECURE FIREBASE ENGINE (EXCLUSIVE ADMIN LOGIN & DATA SYNC)
+// =========================================================================
 const firebaseConfig = {
   apiKey: "AIzaSyCvvA1VN0OjKgyZi1AnGuKAdcuLriW-yfQ",
   authDomain: "arpna-cyber-cafe.firebaseapp.com",
@@ -783,264 +899,474 @@ const firebaseConfig = {
   measurementId: "G-0BEL8N110N"
 };
 
-let db = null;
-let dbRef = null;
-let isSaving = false;
-let activeBillForShare = null;
-
-try {
+// Initialize Firebase
+if (!firebase.apps.length) {
   firebase.initializeApp(firebaseConfig);
-  db = firebase.database();
-  dbRef = db.ref("shop_register/data");
-} catch(e) {}
+}
+const auth = firebase.auth();
+const db = firebase.database();
+const dbRef = db.ref("shop_register/data");
 
-const KEY='arpana_v8';
-const DEF={'Online Form':50,'Aadhaar / Help':20,'PAN Card':100,'Print Out':5,'Photo Copy':2,'Scan / Email':20,'Photo / Lamination':30,'Ticket Booking':50,'Mobile Recharge':20,'CSC Service':50,'Typing':30,'Ration Card':100,'Birth Certificate':100,'Income Certificate':100,'Caste Certificate':100,'Residence Proof':100};
-let D={entries:[],payments:[],expenses:[],prices:{...DEF},settings:{name:'Arpana Jan Seva Kendra',sub:'CSC • Cyber Cafe • Shop Register'},sid:'',pendingSync:false};
-let cart={};
+let currentUser = null;
+let activeBillForShare = null;
+let lastSyncError = "Connecting to Firebase...";
+
+const KEY = 'arpana_v8';
+const DEF = {'Photo Copy':5,'Print Out':10,'Online Form':50,'PAN Card':100,'Aadhaar / Help':20,'Photo / Lamination':30,'Ticket Booking':50,'Mobile Recharge':20,'CSC Service':50,'Typing':30,'Ration Card':100,'Birth Certificate':100,'Income Certificate':100,'Caste Certificate':100,'Residence Proof':100};
+let D = {entries:[], payments:[], expenses:[], prices:{...DEF}, settings:{name:'Arpana Jan Seva Kendra',sub:'CSC • Cyber Cafe • Shop Register'}, sid:''};
+let cart = {};
 let cartDisc = 0;
+let cashGiven = 0;
 
-const $=id=>document.getElementById(id);
-const fmtD=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
-const today=()=>fmtD(new Date());
-const getYesterday=()=>{let d=new Date();d.setDate(d.getDate()-1);return fmtD(d)};
-const money=n=>'₹'+(+n||0).toLocaleString('en-IN',{maximumFractionDigits:2});
-const safe=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const ruid=()=>Math.random().toString(36).slice(2,7).toUpperCase();
+const $ = id => document.getElementById(id);
+const fmtD = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const today = () => fmtD(new Date());
+const getYesterday = () => { let d = new Date(); d.setDate(d.getDate()-1); return fmtD(d); };
+const money = n => '₹' + (+n || 0).toLocaleString('en-IN', {maximumFractionDigits:2});
+const safe = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ruid = () => Math.random().toString(36).slice(2,7).toUpperCase();
+const generateId = () => 'id_' + Date.now() + '_' + Math.random().toString(36).slice(2, 9);
 
-function toast(m,t=''){let el=$('toast');el.textContent=m;el.className='toast show '+(t||'');setTimeout(()=>el.className='toast',2600)}
+const toArr = v => {
+  if (!v) return [];
+  if (Array.isArray(v)) return v.filter(Boolean);
+  if (typeof v === 'object') return Object.values(v).filter(Boolean);
+  return [];
+};
 
-function setCloudStatus(st){
+function toast(m, t = ''){
+  let el = $('toast');
+  if(!el) return;
+  el.textContent = m;
+  el.className = 'toast show ' + (t || '');
+  setTimeout(() => { el.className = 'toast'; }, 2600);
+}
+
+// 🔐 AUTHENTICATION & LOGIN LOGIC
+auth.onAuthStateChanged(user => {
+  if (user) {
+    currentUser = user;
+    $('authScreen').style.display = 'none';
+    $('appWrapper').style.display = 'block';
+    startAppEngine();
+  } else {
+    currentUser = null;
+    $('appWrapper').style.display = 'none';
+    $('authScreen').style.display = 'flex';
+  }
+});
+
+function handleLogin(e){
+  e.preventDefault();
+  const email = $('loginEmail').value.trim();
+  const password = $('loginPassword').value;
+  const btn = $('loginBtn');
+  const errBox = $('loginErr');
+
+  errBox.style.display = 'none';
+  btn.disabled = true;
+  btn.innerHTML = '<span class="ms">sync</span> Logging in...';
+
+  auth.signInWithEmailAndPassword(email, password)
+    .then(() => {
+      btn.disabled = false;
+      btn.innerHTML = '<span class="ms">lock_open</span> Login to Register';
+    })
+    .catch(err => {
+      btn.disabled = false;
+      btn.innerHTML = '<span class="ms">lock_open</span> Login to Register';
+      errBox.style.display = 'block';
+      let msg = err.message;
+      if (err.code === 'auth/user-not-found' || err.code === 'auth/wrong-password' || err.code === 'auth/invalid-credential') {
+        msg = 'ईमेल या पासवर्ड गलत है! सही विवरण डालें।';
+      } else if (err.code === 'auth/invalid-email') {
+        msg = 'कृपया सही ईमेल दर्ज करें।';
+      }
+      errBox.textContent = msg;
+    });
+}
+
+function handleLogout(){
+  if (confirm('क्या आप लॉगआउट करना चाहते हैं?')) {
+    auth.signOut().then(() => {
+      localStorage.removeItem(KEY);
+      location.reload();
+    });
+  }
+}
+
+// 🚀 CLOUD DATA SYNC ENGINE
+function setCloudStatus(st, msg = ''){
   const dot = $('netDot');
   if(dot) dot.className = 'net-dot ' + st;
+
+  const stText = $('cloudStatusText');
+  const errText = $('cloudErrorDetail');
+
+  if(st === 'online'){
+    lastSyncError = "Live Connected & Synced ✅";
+    if(stText){ stText.textContent = "Online (Connected)"; stText.style.color = "var(--green)"; }
+    if(errText){ errText.textContent = "डेटाबेस पूरी तरह से कनेक्टेड है।"; }
+  } else if(st === 'syncing'){
+    lastSyncError = "Syncing with cloud...";
+    if(stText){ stText.textContent = "Syncing..."; stText.style.color = "var(--amber)"; }
+    if(errText){ errText.textContent = "डेटा अपलोड/डाउनलोड हो रहा है..."; }
+  } else {
+    lastSyncError = msg || "Disconnected";
+    if(stText){ stText.textContent = "Offline / Error"; stText.style.color = "var(--red)"; }
+    if(errText){ errText.textContent = lastSyncError; }
+  }
+}
+
+function checkSyncAlert(){
+  toast(lastSyncError, lastSyncError.includes('Connected') ? 'ok' : 'er');
+}
+
+function mergeCloudData(cloudData) {
+  if (!cloudData || typeof cloudData !== 'object') return false;
+
+  const cloudEntries = toArr(cloudData.entries);
+  const cloudPayments = toArr(cloudData.payments);
+  const cloudExpenses = toArr(cloudData.expenses);
+
+  const entryMap = new Map();
+  cloudEntries.forEach(e => { if(e && e.id) entryMap.set(String(e.id), e); });
+  toArr(D.entries).forEach(e => { if(e && e.id) entryMap.set(String(e.id), e); });
+  D.entries = Array.from(entryMap.values());
+
+  const payMap = new Map();
+  cloudPayments.forEach(p => { if(p && p.id) payMap.set(String(p.id), p); });
+  toArr(D.payments).forEach(p => { if(p && p.id) payMap.set(String(p.id), p); });
+  D.payments = Array.from(payMap.values());
+
+  const expMap = new Map();
+  cloudExpenses.forEach(x => { if(x && x.id) expMap.set(String(x.id), x); });
+  toArr(D.expenses).forEach(x => { if(x && x.id) expMap.set(String(x.id), x); });
+  D.expenses = Array.from(expMap.values());
+
+  if (cloudData.prices && typeof cloudData.prices === 'object') {
+    D.prices = { ...DEF, ...D.prices, ...cloudData.prices };
+  }
+  if (cloudData.settings && typeof cloudData.settings === 'object' && cloudData.settings.name) {
+    D.settings = { ...D.settings, ...cloudData.settings };
+  }
+
+  return true;
+}
+
+function save(){
+  try{ localStorage.setItem(KEY, JSON.stringify(D)); }catch(e){}
+  try{ render(); }catch(e){}
+  try{ pushToFirebase(); }catch(e){}
+}
+
+function pushToFirebase(){
+  if(!dbRef || !navigator.onLine || !currentUser){
+    setCloudStatus('offline', 'Local Only');
+    return;
+  }
+  setCloudStatus('syncing');
+  const cleanData = {
+    entries: toArr(D.entries),
+    payments: toArr(D.payments),
+    expenses: toArr(D.expenses),
+    prices: (D.prices && typeof D.prices === 'object') ? D.prices : DEF,
+    settings: (D.settings && typeof D.settings === 'object') ? D.settings : {name:'Arpana Jan Seva Kendra', sub:'CSC • Cyber Cafe • Shop Register'},
+    sid: D.sid || ruid()
+  };
+
+  dbRef.set(cleanData)
+    .then(() => setCloudStatus('online'))
+    .catch(err => setCloudStatus('offline', err.message));
+}
+
+function forceSyncTest(){
+  if(!navigator.onLine){
+    toast('फोन/कंप्यूटर में इंटरनेट बंद है!', 'er');
+    return;
+  }
+  toast('Firebase सिंक हो रहा है...', '');
+  dbRef.once('value').then(snap => {
+    const val = snap.val();
+    if(val){
+      mergeCloudData(val);
+      save();
+      toast('✅ सारा डेटा Firebase से लोड हो गया!', 'ok');
+    } else {
+      pushToFirebase();
+      toast('✅ डेटाबेस में नया बैकअप अपलोड हो गया!', 'ok');
+    }
+  }).catch(err => {
+    toast("सिंक असफल: " + err.message, "er");
+  });
+}
+
+function startAppEngine(){
+  loadLocal();
+  db.ref(".info/connected").on("value", snap => {
+    if (snap.val() === true) setCloudStatus('online');
+    else setCloudStatus('offline', 'Disconnected');
+  });
+
+  dbRef.on("value", snapshot => {
+    try {
+      const cloud = snapshot.val();
+      if (cloud && typeof cloud === 'object') {
+        mergeCloudData(cloud);
+        localStorage.setItem(KEY, JSON.stringify(D));
+        setCloudStatus('online');
+        render();
+      } else {
+        pushToFirebase();
+      }
+    } catch(err) {
+      console.warn("Sync error:", err);
+    }
+  });
+
+  $('expD').value = today();
+  $('repFrom').value = today().slice(0,7) + '-01';
+  $('repTo').value = today();
+  render();
 }
 
 function loadLocal(){
   try{
-    let d=JSON.parse(localStorage.getItem(KEY));
-    if(d&&d.entries){
-      D={...D,...d};
-      if(!D.prices)D.prices={...DEF};
-      if(!D.payments)D.payments=[];
-      if(!D.expenses)D.expenses=[];
-      if(!D.sid)D.sid=ruid();
+    let d = JSON.parse(localStorage.getItem(KEY));
+    if(d){
+      D.entries = toArr(d.entries);
+      D.payments = toArr(d.payments);
+      D.expenses = toArr(d.expenses);
+      D.prices = (d.prices && typeof d.prices === 'object') ? {...DEF, ...d.prices} : {...DEF};
+      D.settings = (d.settings && typeof d.settings === 'object') ? {...d.settings} : D.settings;
+      D.sid = d.sid || ruid();
     }
   }catch(e){}
+  if(!Array.isArray(D.entries)) D.entries = [];
+  if(!Array.isArray(D.payments)) D.payments = [];
+  if(!Array.isArray(D.expenses)) D.expenses = [];
+  if(!D.prices) D.prices = {...DEF};
+  if(!D.sid) D.sid = ruid();
 }
 
-function save(){
-  D.pendingSync = true;
-  try{ localStorage.setItem(KEY, JSON.stringify(D)); }catch(e){}
-  render();
-  triggerAutoSync();
-}
-
-function triggerAutoSync(){
-  if(!dbRef || !navigator.onLine){
-    setCloudStatus('offline');
-    return;
-  }
-  setCloudStatus('syncing');
-  const cleanData = JSON.parse(JSON.stringify(D));
-  cleanData.pendingSync = false;
-
-  dbRef.set(cleanData)
-    .then(()=>{
-      D.pendingSync = false;
-      try{ localStorage.setItem(KEY, JSON.stringify(D)); }catch(e){}
-      setCloudStatus('online');
-    })
-    .catch(()=>{
-      setCloudStatus('offline');
-    });
-}
-
-function initFirebaseSync(){
-  if(!dbRef){ setCloudStatus('offline'); return; }
-  window.addEventListener('online', ()=>{ toast('Internet Connected! Synced ✅','ok'); triggerAutoSync(); });
-  window.addEventListener('offline', ()=>{ setCloudStatus('offline'); });
-
-  db.ref(".info/connected").on("value", snap => {
-    if (snap.val() === true) {
-      if(D.pendingSync) triggerAutoSync();
-      else setCloudStatus('online');
-    } else {
-      setCloudStatus('offline');
-    }
-  });
-
-  dbRef.on("value", snapshot => {
-    const val = snapshot.val();
-    if(val && Array.isArray(val.entries)){
-      if(D.pendingSync){
-        triggerAutoSync();
-      } else {
-        D = { ...D, ...val };
-        if(!D.prices) D.prices = { ...DEF };
-        if(!D.payments) D.payments = [];
-        if(!D.expenses) D.expenses = [];
-        if(!D.sid) D.sid = ruid();
-        try{ localStorage.setItem(KEY, JSON.stringify(D)); }catch(e){}
-        setCloudStatus('online');
-        render();
-      }
-    } else {
-      triggerAutoSync();
-    }
-  });
-}
-
-function paidFor(e){return(D.payments||[]).filter(p=>p.entryId===e.id).reduce((s,p)=>s+(+p.amount||0),0)}
-function received(e){return(+e.paid||0)+paidFor(e)}
-function due(e){return Math.max(0,(+e.total||0)-received(e))}
-function sumA(a,fn){return a.reduce((t,x)=>t+(+fn(x)||0),0)}
+function paidFor(e){ return toArr(D.payments).filter(p => p && p.entryId === e.id).reduce((s, p) => s + (+p.amount || 0), 0); }
+function received(e){ return (+e.paid || 0) + paidFor(e); }
+function due(e){ return Math.max(0, (+e.total || 0) - received(e)); }
+function sumA(a, fn){ return toArr(a).reduce((t, x) => t + (+fn(x) || 0), 0); }
 
 function totDay(day){
-  let es=D.entries.filter(e=>e.date===day),c=0,u=0,o=0;
-  es.forEach(e=>{let a=+e.paid||0,m=e.method||'Cash';if(m==='Cash')c+=a;else if(m==='UPI')u+=a;else o+=a});
-  (D.payments||[]).filter(p=>p.date===day).forEach(p=>{let a=+p.amount||0,m=p.method||'Cash';if(m==='Cash')c+=a;else if(m==='UPI')u+=a;else o+=a});
-  return{sales:sumA(es,e=>e.total),rec:c+u+o,due:sumA(es,due),exp:sumA(D.expenses.filter(e=>e.date===day),e=>e.amount)};
+  let es = toArr(D.entries).filter(e => e && e.date === day), c = 0, u = 0, o = 0;
+  es.forEach(e => {
+    let a = +e.paid || 0, m = e.method || 'Cash';
+    if(m === 'Cash') c += a; else if(m === 'UPI') u += a; else o += a;
+  });
+  toArr(D.payments).filter(p => p && p.date === day).forEach(p => {
+    let a = +p.amount || 0, m = p.method || 'Cash';
+    if(m === 'Cash') c += a; else if(m === 'UPI') u += a; else o += a;
+  });
+  return {
+    sales: sumA(es, e => e.total),
+    rec: c + u + o,
+    due: sumA(es, due),
+    exp: sumA(toArr(D.expenses).filter(e => e && e.date === day), e => e.amount)
+  };
 }
 
+// NAVIGATION
 function go(tab){
-  document.querySelectorAll('section').forEach(x=>x.classList.toggle('active',x.id===tab));
-  document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x.dataset.tab===tab));
-  window.scrollTo({top:0,behavior:'smooth'});
+  document.querySelectorAll('section').forEach(x => x.classList.toggle('active', x.id === tab));
+  document.querySelectorAll('[data-tab]').forEach(x => x.classList.toggle('active', x.dataset.tab === tab));
+  window.scrollTo({top:0, behavior:'smooth'});
 }
-document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>go(b.dataset.tab)));
 
-// SEARCH & DROP
-const inp=$('svcIn');
-const drop=$('svcDrop');
-const clrBtn=$('sClr');
-let hlIdx=0;
+function renderQuickChips(){
+  const popular = ['Photo Copy','Print Out','Online Form','PAN Card','Aadhaar / Help','Photo / Lamination'];
+  const box = $('quickChips');
+  if(!box) return;
+  box.innerHTML = popular.map(name => {
+    let pr = D.prices[name] !== undefined ? D.prices[name] : 50;
+    return `<button type="button" class="q-chip" onclick="addToCart('${safe(name)}', ${pr})">${safe(name)} <span class="q-chip-pr">₹${pr}</span></button>`;
+  }).join('');
+}
+
+// SEARCH LOGIC
+const inp = $('svcIn');
+const drop = $('svcDrop');
+const clrBtn = $('sClr');
+let hlIdx = 0;
 
 function getList(){
-  let q=(inp.value||'').trim().toLowerCase();
-  let all=Object.entries(D.prices);
-  return q ? all.filter(([n])=>n.toLowerCase().includes(q)) : all;
+  let q = (inp.value || '').trim().toLowerCase();
+  let all = Object.entries(D.prices);
+  return q ? all.filter(([n]) => n.toLowerCase().includes(q)) : all;
 }
 
 function showDrop(){
-  let list=getList();
-  let q=(inp.value||'').trim();
-  if(!list.length&&!q){drop.classList.remove('open');return}
-  let html=list.slice(0,10).map(([n,p],i)=>
+  let list = getList();
+  let q = (inp.value || '').trim();
+  if(!list.length && !q){ drop.classList.remove('open'); return; }
+  let html = list.slice(0,10).map(([n, p], i) =>
     `<div class="di${i===hlIdx?' hl':''}" data-name="${safe(n)}" data-price="${p}">
       <span class="di-n">${safe(n)}</span>
       <span class="di-p">₹${p}</span>
     </div>`
   ).join('');
   if(q){
-    html+=`<div class="di${hlIdx===list.length?' hl':''}" data-custom="1">
+    html += `<div class="di${hlIdx===list.length?' hl':''}" data-custom="1">
       <span class="di-c">+ Add "<b>${safe(q)}</b>" as custom</span>
       <span class="di-p" style="color:var(--muted)">set price</span>
     </div>`;
   }
-  drop.innerHTML=html;
+  drop.innerHTML = html;
   drop.classList.add('open');
-  drop.querySelectorAll('.di').forEach(el=>{
-    el.addEventListener('pointerdown',function(e){
+  drop.querySelectorAll('.di').forEach(el => {
+    el.onclick = function(e){
       e.preventDefault();
-      if(this.dataset.custom){addCustomNow()}else{pickSvc(this.dataset.name,+this.dataset.price)}
-    });
+      if(this.dataset.custom){ addCustomNow(); } else { pickSvc(this.dataset.name, +this.dataset.price); }
+    };
   });
 }
-function hideDrop(){drop.classList.remove('open')}
+function hideDrop(){ drop.classList.remove('open'); }
 
-inp.addEventListener('input',()=>{clrBtn.classList.toggle('show',(inp.value||'').length>0);hlIdx=0;showDrop()});
-inp.addEventListener('focus',()=>{hlIdx=0;showDrop()});
-inp.addEventListener('keydown',e=>{
-  let list=getList();
-  let total=list.length+((inp.value||'').trim()?1:0);
-  if(e.key==='ArrowDown'){hlIdx=Math.min(hlIdx+1,total-1);showDrop();e.preventDefault()}
-  else if(e.key==='ArrowUp'){hlIdx=Math.max(hlIdx-1,0);showDrop();e.preventDefault()}
-  else if(e.key==='Enter'){
-    if(hlIdx<list.length){let[n,p]=list[hlIdx];pickSvc(n,p)}else addCustomNow();
+inp.oninput = () => { clrBtn.classList.toggle('show', (inp.value || '').length > 0); hlIdx = 0; showDrop(); };
+inp.onfocus = () => { hlIdx = 0; showDrop(); };
+inp.onkeydown = e => {
+  let list = getList();
+  let total = list.length + ((inp.value || '').trim() ? 1 : 0);
+  if(e.key === 'ArrowDown'){ hlIdx = Math.min(hlIdx + 1, total - 1); showDrop(); e.preventDefault(); }
+  else if(e.key === 'ArrowUp'){ hlIdx = Math.max(hlIdx - 1, 0); showDrop(); e.preventDefault(); }
+  else if(e.key === 'Enter'){
+    if(hlIdx < list.length){ let [n, p] = list[hlIdx]; pickSvc(n, p); } else addCustomNow();
     e.preventDefault();
   }
-  else if(e.key==='Escape'){hideDrop()}
-});
+  else if(e.key === 'Escape'){ hideDrop(); }
+};
 
-document.addEventListener('pointerdown',e=>{if(!inp.contains(e.target)&&!drop.contains(e.target))hideDrop()});
-clrBtn.addEventListener('pointerdown',e=>{e.preventDefault();inp.value='';clrBtn.classList.remove('show');hideDrop();inp.focus()});
+document.addEventListener('click', e => { if(!inp.contains(e.target) && !drop.contains(e.target)) hideDrop(); });
+clrBtn.onclick = e => { e.preventDefault(); inp.value = ''; clrBtn.classList.remove('show'); hideDrop(); inp.focus(); };
 
-function pickSvc(name,price){
-  addToCart(name,price);
-  inp.value='';
+function pickSvc(name, price){
+  addToCart(name, price);
+  inp.value = '';
   clrBtn.classList.remove('show');
   hideDrop();
-  hlIdx=0;
+  hlIdx = 0;
   inp.blur();
 }
 function addCustomNow(){
-  let q=(inp.value||'').trim();
-  if(!q)return;
-  addToCart(q,0);
-  inp.value='';
+  let q = (inp.value || '').trim();
+  if(!q) return;
+  addToCart(q, 0);
+  inp.value = '';
   clrBtn.classList.remove('show');
   hideDrop();
-  hlIdx=0;
+  hlIdx = 0;
   inp.blur();
 }
 
-// CART
-function cartArr(){return Object.entries(cart).map(([name,v])=>({name,qty:v.qty,price:v.price,sub:v.qty*v.price}))}
-function cartSubtotal(){return cartArr().reduce((s,c)=>s+c.sub,0)}
+// CART & DISCOUNT
+function cartArr(){ return Object.entries(cart).map(([name, v]) => ({name, qty:v.qty, price:v.price, sub:v.qty*v.price})); }
+function cartSubtotal(){ return cartArr().reduce((s, c) => s + c.sub, 0); }
 function cartFinalTotal(){
   let sub = cartSubtotal();
   let disc = Math.min(cartDisc, sub);
   return Math.max(0, sub - disc);
 }
 
-function addToCart(name,price){
-  if(cart[name])cart[name].qty++;
-  else cart[name]={qty:1,price:+price||0};
+function addToCart(name, price){
+  if(cart[name]) cart[name].qty++;
+  else cart[name] = {qty:1, price:+price || 0};
   renderCart();
 }
 
-function chgQtyByIdx(idx,d){
-  let arr=cartArr();
-  if(!arr[idx])return;
-  let name=arr[idx].name;
-  cart[name].qty+=d;
-  if(cart[name].qty<=0)delete cart[name];
+function chgQtyByIdx(idx, d){
+  let arr = cartArr();
+  if(!arr[idx]) return;
+  let name = arr[idx].name;
+  cart[name].qty += d;
+  if(cart[name].qty <= 0) delete cart[name];
   renderCart();
 }
 
 function delFromCartByIdx(idx){
-  let arr=cartArr();
-  if(!arr[idx])return;
-  let name=arr[idx].name;
+  let arr = cartArr();
+  if(!arr[idx]) return;
+  let name = arr[idx].name;
   delete cart[name];
   renderCart();
-  toast(`"${name}" removed`,'');
+  toast(`"${name}" removed`, '');
 }
 
-function updPriceByIdx(idx,val){
-  let arr=cartArr();
-  if(!arr[idx])return;
-  cart[arr[idx].name].price=+val||0;
+function updPriceByIdx(idx, val){
+  let arr = cartArr();
+  if(!arr[idx]) return;
+  cart[arr[idx].name].price = +val || 0;
   renderCart();
 }
 
 function setDisc(val){
   let sub = cartSubtotal();
-  cartDisc = Math.min(+val||0, sub);
-  $('cartDiscInp').value = cartDisc;
+  cartDisc = Math.min(+val || 0, sub);
+  if($('cartDiscInp')) $('cartDiscInp').value = cartDisc;
   renderCartTotals();
 }
 
 function onDiscInput(val){
   let sub = cartSubtotal();
-  cartDisc = Math.max(0, Math.min(+val||0, sub));
+  cartDisc = Math.max(0, Math.min(+val || 0, sub));
   renderCartTotals();
 }
 
+function setCashGiven(val){
+  let inp = $('cashGivenInp');
+  if(inp) inp.value = val;
+  updateChangeReturn();
+}
+
+function onCashGivenInput(val){
+  updateChangeReturn();
+}
+
+function updateChangeReturn(){
+  let tot = cartFinalTotal();
+  let badge = $('changeReturnBadge');
+  let inp = $('cashGivenInp');
+  if(!badge) return;
+
+  let given = (inp && inp.value !== '') ? +inp.value : 0;
+  cashGiven = given;
+
+  document.querySelectorAll('.c-chip').forEach(btn => {
+    let chipVal = +btn.getAttribute('data-val') || 0;
+    btn.classList.toggle('active', chipVal === given && given > 0);
+  });
+
+  if(given > 0){
+    badge.style.display = 'block';
+    let diff = given - tot;
+    if(diff > 0){
+      badge.className = 'change-return-badge';
+      badge.innerHTML = `वापस करें: <strong style="font-size:15px;color:#15803d">${money(diff)}</strong>`;
+    } else if(diff === 0){
+      badge.className = 'change-return-badge';
+      badge.innerHTML = `<strong style="color:#15803d">बराबर (No Change)</strong>`;
+    } else {
+      badge.className = 'change-return-badge due';
+      badge.innerHTML = `कम दिया: <strong style="font-size:15px;color:#dc2626">-${money(Math.abs(diff))}</strong>`;
+    }
+  } else {
+    badge.style.display = 'none';
+  }
+}
+
 function clearCart(){
-  cart={};
+  cart = {};
   cartDisc = 0;
+  cashGiven = 0;
   if($('cartDiscInp')) $('cartDiscInp').value = '0';
+  if($('cashGivenInp')) $('cashGivenInp').value = '';
+  if($('changeReturnBadge')) $('changeReturnBadge').style.display = 'none';
+  document.querySelectorAll('.c-chip').forEach(btn => btn.classList.remove('active'));
   renderCart();
 }
 
@@ -1055,31 +1381,34 @@ function renderCartTotals(){
     $('totSubRow').style.display = 'none';
   }
   $('totalVal').textContent = money(finalTot);
+  updateChangeReturn();
 }
 
 function renderCart(){
-  let arr=cartArr(),w=$('cartWrap');
+  let arr = cartArr(), w = $('cartWrap');
   if(!arr.length){
-    w.innerHTML='<div class="cart-empty">Type and select a service above</div>';
-    $('totalVal').textContent='₹0';
-    $('discBox').style.display='none';
-    $('totSubRow').style.display='none';
-    $('btnCash').disabled=true;
-    $('btnUpi').disabled=true;
-    $('btnUdhar').disabled=true;
+    w.innerHTML = '<div class="cart-empty">Type or tap a service above</div>';
+    $('totalVal').textContent = '₹0';
+    $('discBox').style.display = 'none';
+    $('changeCalcBox').style.display = 'none';
+    $('totSubRow').style.display = 'none';
+    $('btnCash').disabled = true;
+    $('btnUpi').disabled = true;
+    $('btnUdhar').disabled = true;
     return;
   }
 
-  $('discBox').style.display='flex';
+  $('discBox').style.display = 'flex';
+  $('changeCalcBox').style.display = 'flex';
 
-  let headHtml=`
+  let headHtml = `
     <div class="cart-header-row">
       <span class="cart-title-lbl">Selected Services (${arr.length})</span>
       <button type="button" class="cart-clear-btn" onclick="clearCart()"><span class="ms" style="font-size:16px">delete_sweep</span> Clear All</button>
     </div>
   `;
 
-  let itemsHtml=arr.map((c,i)=>`
+  let itemsHtml = arr.map((c, i) => `
     <div class="ci">
       <div class="ci-top">
         <span class="ci-name">${safe(c.name)}</span>
@@ -1100,137 +1429,137 @@ function renderCart(){
       </div>
     </div>`).join('');
 
-  w.innerHTML=headHtml+itemsHtml;
+  w.innerHTML = headHtml + itemsHtml;
   renderCartTotals();
 
-  $('btnCash').disabled=false;
-  $('btnUpi').disabled=false;
-  $('btnUdhar').disabled=false;
+  $('btnCash').disabled = false;
+  $('btnUpi').disabled = false;
+  $('btnUdhar').disabled = false;
 }
 
-// BILLING ACTIONS
+// QUICK BILL SAVE
 function quickSave(method){
-  if(isSaving) return;
-  let arr=cartArr(), sub=cartSubtotal(), disc=Math.min(cartDisc, sub), tot=cartFinalTotal();
-  if(!arr.length){toast('Pehle service add karein','er');return}
+  let arr = cartArr(), sub = cartSubtotal(), disc = Math.min(cartDisc, sub), tot = cartFinalTotal();
+  if(!arr.length){ toast('Pehle service add karein', 'er'); return; }
 
-  isSaving = true;
-  clearCart();
-
-  let e={
-    id:crypto.randomUUID?crypto.randomUUID():String(Date.now() + Math.random().toString(36).slice(2, 6)),
-    uid:ruid(),
-    date:today(),
-    customer:method==='Cash'?'Cash Customer':'UPI Customer',
-    phone:'',
-    service:arr.map(c=>`${c.name}×${c.qty}`).join(', '),
-    services:arr,
-    subtotal:sub,
-    discount:disc,
-    total:tot,
-    paid:tot,
-    method:method,
-    notes:disc>0 ? `Discount: ₹${disc}` : '',
-    created:new Date().toISOString()
+  let e = {
+    id: generateId(),
+    uid: ruid(),
+    date: today(),
+    customer: method === 'Cash' ? 'Cash Customer' : 'UPI Customer',
+    phone: '',
+    service: arr.map(c => `${c.name}×${c.qty}`).join(', '),
+    services: arr,
+    subtotal: sub,
+    discount: disc,
+    total: tot,
+    paid: tot,
+    method: method,
+    notes: disc > 0 ? `Discount: ₹${disc}` : '',
+    created: new Date().toISOString()
   };
 
+  if(!Array.isArray(D.entries)) D.entries = toArr(D.entries);
   D.entries.push(e);
-  save();
 
-  toast(`Bill Saved: ${money(tot)} (${method}) [${e.uid}]`,'ok');
-  setTimeout(()=>{ isSaving = false; }, 300);
+  save();
+  clearCart();
+  toast(`Bill Saved: ${money(tot)} (${method}) [${e.uid}] ✅`, 'ok');
 }
 
+// UDHAR BILL
 function openUdharDlg(){
-  let arr=cartArr();
-  if(!arr.length){toast('Pehle service add karein','er');return}
-  let sub=cartSubtotal(), disc=Math.min(cartDisc, sub);
+  let arr = cartArr();
+  if(!arr.length){ toast('Pehle service add karein', 'er'); return; }
+  let sub = cartSubtotal(), disc = Math.min(cartDisc, sub);
   
-  $('dlgDate').value=today();
-  $('dlgPaid').value='0';
-  $('dlgCust').value='';
-  $('dlgPhone').value='';
-  $('dlgNote').value='';
-  $('dlgDisc').value=disc;
-  $('dlgSubTotal').textContent=money(sub);
-  $('dlgItems').innerHTML=arr.map(c=>`<div class="cir"><span>${safe(c.name)} ×${c.qty}</span><b>${money(c.sub)}</b></div>`).join('');
+  $('dlgDate').value = today();
+  $('dlgPaid').value = '0';
+  $('dlgCust').value = '';
+  $('dlgPhone').value = '';
+  $('dlgNote').value = '';
+  $('dlgDisc').value = disc;
+  $('dlgSubTotal').textContent = money(sub);
+  $('dlgItems').innerHTML = arr.map(c => `<div class="cir"><span>${safe(c.name)} ×${c.qty}</span><b>${money(c.sub)}</b></div>`).join('');
   
   dlgCalc();
   $('billOv').classList.add('open');
-  setTimeout(()=>$('dlgCust').focus(),200);
+  setTimeout(() => $('dlgCust').focus(), 200);
 }
-function closeBill(){$('billOv').classList.remove('open')}
+function closeBill(){ $('billOv').classList.remove('open'); }
 
 function dlgCalc(){
-  let sub=cartSubtotal();
-  let disc=Math.max(0, Math.min(+$('dlgDisc').value||0, sub));
-  let netTot=Math.max(0, sub - disc);
-  let paid=Math.min(+$('dlgPaid').value||0, netTot);
-  $('dlgTotal').textContent=money(netTot);
-  $('dlgDueLbl').textContent=money(netTot - paid);
+  let sub = cartSubtotal();
+  let disc = Math.max(0, Math.min(+$('dlgDisc').value || 0, sub));
+  let netTot = Math.max(0, sub - disc);
+  let paid = Math.min(+$('dlgPaid').value || 0, netTot);
+  $('dlgTotal').textContent = money(netTot);
+  $('dlgDueLbl').textContent = money(netTot - paid);
 }
 
 function saveUdharBill(){
-  if(isSaving) return;
-  let name=$('dlgCust').value.trim();
-  if(!name){toast('Customer Name zaroori hai!','er');$('dlgCust').focus();return}
-  let phone=$('dlgPhone').value.trim();
-  if(!phone){toast('Mobile number zaroori hai!','er');$('dlgPhone').focus();return}
+  let name = $('dlgCust').value.trim();
+  if(!name){ toast('Customer Name zaroori hai!', 'er'); $('dlgCust').focus(); return; }
+  let phone = $('dlgPhone').value.trim();
+  if(!phone){ toast('Mobile number zaroori hai!', 'er'); $('dlgPhone').focus(); return; }
 
-  let arr=cartArr(), sub=cartSubtotal();
-  if(!arr.length){toast('Cart khali hai!','er');return}
+  let arr = cartArr(), sub = cartSubtotal();
+  if(!arr.length){ toast('Cart khali hai!', 'er'); return; }
 
-  isSaving = true;
-
-  let disc = Math.max(0, Math.min(+$('dlgDisc').value||0, sub));
+  let disc = Math.max(0, Math.min(+$('dlgDisc').value || 0, sub));
   let netTot = Math.max(0, sub - disc);
-  let paid = Math.min(+$('dlgPaid').value||0, netTot);
-  let method = paid>0 ? $('dlgMode').value : 'Credit (Udhar)';
+  let paid = Math.min(+$('dlgPaid').value || 0, netTot);
+  let method = paid > 0 ? $('dlgMode').value : 'Credit (Udhar)';
   let note = $('dlgNote').value.trim();
   let billDate = $('dlgDate').value || today();
 
   closeBill();
-  $('dlgCust').value='';
-  $('dlgPhone').value='';
-  $('dlgNote').value='';
-  $('dlgPaid').value='0';
-  $('dlgDueLbl').textContent='₹0';
+  $('dlgCust').value = '';
+  $('dlgPhone').value = '';
+  $('dlgNote').value = '';
+  $('dlgPaid').value = '0';
+  $('dlgDueLbl').textContent = '₹0';
 
-  clearCart();
-
-  let e={
-    id:crypto.randomUUID?crypto.randomUUID():String(Date.now() + Math.random().toString(36).slice(2, 6)),
-    uid:ruid(),
-    date:billDate,
-    customer:name,
-    phone:phone,
-    service:arr.map(c=>`${c.name}×${c.qty}`).join(', '),
-    services:arr,
-    subtotal:sub,
-    discount:disc,
-    total:netTot,
-    paid:paid,
-    method:method,
-    notes:note,
-    created:new Date().toISOString()
+  let e = {
+    id: generateId(),
+    uid: ruid(),
+    date: billDate,
+    customer: name,
+    phone: phone,
+    service: arr.map(c => `${c.name}×${c.qty}`).join(', '),
+    services: arr,
+    subtotal: sub,
+    discount: disc,
+    total: netTot,
+    paid: paid,
+    method: method,
+    notes: note,
+    created: new Date().toISOString()
   };
 
+  if(!Array.isArray(D.entries)) D.entries = toArr(D.entries);
   D.entries.push(e);
-  save();
 
-  toast(`Udhar Bill Saved: ${name} [${e.uid}]`,'ok');
-  setTimeout(()=>{ isSaving = false; }, 300);
+  save();
+  clearCart();
+  toast(`Udhar Bill Saved: ${name} [${e.uid}] ✅`, 'ok');
 }
 
+// RENDER ALL DATA ON SCREEN
 function render(){
-  let t=totDay(today());
-  $('qS').textContent=money(t.sales);$('qR').textContent=money(t.rec);
-  $('qD').textContent=money(sumA(D.entries,due));$('qE').textContent=money(t.exp);
-  $('todayLbl').textContent=new Date().toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short',year:'numeric'});
-  $('sidLbl').textContent=D.sid;
-  $('shopTitle').textContent=D.settings.name;$('shopSub').textContent=D.settings.sub;
-  $('setName').value=D.settings.name;$('setSub').value=D.settings.sub;
+  let t = totDay(today());
+  $('qS').textContent = money(t.sales);
+  $('qR').textContent = money(t.rec);
+  $('qD').textContent = money(sumA(toArr(D.entries), due));
+  $('qE').textContent = money(t.exp);
+  $('todayLbl').textContent = new Date().toLocaleDateString('en-IN', {weekday:'short', day:'numeric', month:'short', year:'numeric'});
+  $('sidLbl').textContent = D.sid;
+  $('shopTitle').textContent = D.settings.name;
+  $('shopSub').textContent = D.settings.sub;
+  $('setName').value = D.settings.name;
+  $('setSub').value = D.settings.sub;
   
+  renderQuickChips();
   renderRecListH();
   renderRec();
   renderExpenses();
@@ -1239,10 +1568,10 @@ function render(){
 }
 
 function renderRecListH(){
-  let arr=[...D.entries].sort((a,b)=>(b.created||'').localeCompare(a.created||'')).slice(0,5);
-  $('recListH').innerHTML=arr.length?arr.map(e=>{
-    let d=due(e);
-    return`
+  let arr = [...toArr(D.entries)].sort((a,b) => String(b.created || b.date || '').localeCompare(String(a.created || a.date || ''))).slice(0,5);
+  $('recListH').innerHTML = arr.length ? arr.map(e => {
+    let d = due(e);
+    return `
     <div class="rec-row-home" onclick="showDet('${e.id}')">
       <div>
         <div style="font-size:13px;font-weight:800">${safe(e.customer)} <span class="uid-tag">${e.uid||''}</span></div>
@@ -1253,15 +1582,15 @@ function renderRecListH(){
         <div style="font-size:10px;font-weight:700;color:${d>0?'var(--red)':'var(--green)'}">${d>0?'Due: '+money(d):'Paid ✓'}</div>
       </div>
     </div>`;
-  }).join(''):'<div class="empty">No entries yet.</div>';
+  }).join('') : '<div class="empty">No entries yet.</div>';
 }
 
 function renderRec(){
-  let q=($('recQ').value||'').trim().toLowerCase(),fr=$('recFrom').value,to=$('recTo').value;
-  let arr=[...D.entries].filter(e=>(!q||[e.customer,e.phone,e.uid,e.service].join(' ').toLowerCase().includes(q))&&(!fr||e.date>=fr)&&(!to||e.date<=to)).sort((a,b)=>b.date.localeCompare(a.date));
-  $('recBody').innerHTML=arr.length?arr.map(e=>{
-    let d=due(e),r=received(e),cls=d===0?'ok':r>0?'par':'due',lbl=d===0?'Paid':r>0?'Partial':'Due';
-    return`<tr>
+  let q = ($('recQ').value || '').trim().toLowerCase(), fr = $('recFrom').value, to = $('recTo').value;
+  let arr = [...toArr(D.entries)].filter(e => e && (!q || [e.customer, e.phone, e.uid, e.service].join(' ').toLowerCase().includes(q)) && (!fr || e.date >= fr) && (!to || e.date <= to)).sort((a,b) => String(b.date || '').localeCompare(String(a.date || '')));
+  $('recBody').innerHTML = arr.length ? arr.map(e => {
+    let d = due(e), r = received(e), cls = d === 0 ? 'ok' : r > 0 ? 'par' : 'due', lbl = d === 0 ? 'Paid' : r > 0 ? 'Partial' : 'Due';
+    return `<tr>
       <td><span class="uid-tag">${e.uid||'—'}</span></td>
       <td>${e.date}</td>
       <td><strong>${safe(e.customer)}</strong><br><span style="font-size:10px;color:var(--muted)">${safe(e.phone||'')}</span></td>
@@ -1272,26 +1601,26 @@ function renderRec(){
       <td><span class="pill ${cls}">${lbl}</span></td>
       <td><button class="btn btn-s btn-sm" onclick="showDet('${e.id}')"><span class="ms" style="font-size:16px">visibility</span></button></td>
     </tr>`;
-  }).join(''):'<tr><td colspan="9" class="empty">No records found.</td></tr>';
-  $('recSum').textContent=`${arr.length} records • Total: ${money(sumA(arr,e=>e.total))} • Due: ${money(sumA(arr,due))}`;
+  }).join('') : '<tr><td colspan="9" class="empty">No records found.</td></tr>';
+  $('recSum').textContent = `${arr.length} records • Total: ${money(sumA(arr, e => e.total))} • Due: ${money(sumA(arr, due))}`;
 }
-function clrRec(){$('recQ').value='';$('recFrom').value='';$('recTo').value='';renderRec()}
+function clrRec(){ $('recQ').value = ''; $('recFrom').value = ''; $('recTo').value = ''; renderRec(); }
 
 function showDet(id){
-  let e=D.entries.find(x=>x.id===id);if(!e)return;
+  let e = toArr(D.entries).find(x => x.id === id); if(!e) return;
   activeBillForShare = e;
-  let ps=(D.payments||[]).filter(p=>p.entryId===e.id);
-  let d=due(e);
+  let ps = toArr(D.payments).filter(p => p && p.entryId === e.id);
+  let d = due(e);
   
-  let rows=[
+  let rows = [
     ['UID', `<span class="uid-tag" style="font-size:12px;padding:3px 7px">${e.uid||'—'}</span>`, ''],
     ['Customer', `<strong>${safe(e.customer)}</strong>`, ''],
     ['Mobile', safe(e.phone||'—'), ''],
     ['Date', e.date, '']
   ];
 
-  if(e.services && e.services.length){
-    rows.push(['Services', e.services.map(s=>`• ${safe(s.name)} × ${s.qty} = ₹${s.qty*(+s.price||0)}`).join('<br>'), '']);
+  if(e.services && toArr(e.services).length){
+    rows.push(['Services', toArr(e.services).map(s => `• ${safe(s.name)} × ${s.qty} = ₹${s.qty*(+s.price||0)}`).join('<br>'), '']);
   } else {
     rows.push(['Services', safe(e.service), '']);
   }
@@ -1306,16 +1635,16 @@ function showDet(id){
   rows.push(
     ['Payable Bill', `<strong style="font-size:15px">${money(e.total)}</strong>`, 'highlight'],
     [`First Payment (${safe(e.method)})`, money(e.paid), ''],
-    ['Later Collected', money(sumA(ps,p=>p.amount)), ''],
+    ['Later Collected', money(sumA(ps, p => p.amount))],
     ['Total Paid', `<strong style="color:var(--green);font-size:15px">${money(received(e))}</strong>`, 'paid-row'],
     ['Balance Due', `<strong style="color:var(--red);font-size:16px">${money(d)}</strong>`, 'due-row']
   );
 
   if(ps.length){
-    rows.push(['Collection History', ps.map(p=>`📅 ${p.date}: ${money(p.amount)} (${safe(p.method)})`).join('<br>'), '']);
+    rows.push(['Collection History', ps.map(p => `📅 ${p.date}: ${money(p.amount)} (${safe(p.method)})`).join('<br>'), '']);
   }
 
-  let html = rows.map(([lbl, val, cls])=>`
+  let html = rows.map(([lbl, val, cls]) => `
     <div class="d-row ${cls||''}">
       <span class="d-lbl">${lbl}</span>
       <span class="d-val">${val}</span>
@@ -1349,28 +1678,26 @@ function showDet(id){
     `;
   }
 
-  $('detTitle').innerHTML=`<span class="ms">receipt</span> Bill <span class="uid-tag" style="font-size:11px">${e.uid||''}</span>`;
+  $('detTitle').innerHTML = `<span class="ms">receipt</span> Bill <span class="uid-tag" style="font-size:11px">${e.uid||''}</span>`;
   $('detBody').innerHTML = html;
 
-  $('detDelBtn').onclick=()=>{
-    D.entries=D.entries.filter(x=>x.id!==id);
-    D.payments=(D.payments||[]).filter(x=>x.entryId!==id);
+  $('detDelBtn').onclick = () => {
+    D.entries = toArr(D.entries).filter(x => x.id !== id);
+    D.payments = toArr(D.payments).filter(x => x.entryId !== id);
     save();
     toast('Entry Deleted');
     closeDet();
   };
   $('detOv').classList.add('open');
 }
-function closeDet(){$('detOv').classList.remove('open')}
+function closeDet(){ $('detOv').classList.remove('open'); }
 
-// 📲 3-OPTION SHARE MODAL (WhatsApp, WhatsApp Business, SMS)
+// 📲 3-WAY SHARE
 function openShareOptions(){
   if(!activeBillForShare) return;
   $('shareChoiceOv').classList.add('open');
 }
-function closeShareOptions(){
-  $('shareChoiceOv').classList.remove('open');
-}
+function closeShareOptions(){ $('shareChoiceOv').classList.remove('open'); }
 
 function triggerShareOption(targetApp){
   if(!activeBillForShare) return;
@@ -1389,12 +1716,9 @@ function triggerShareOption(targetApp){
 
   closeShareOptions();
 
-  // 1. Android Native App Bridge
   if(window.Android && window.Android.shareTo){
     window.Android.shareTo(targetApp, text, e.phone || '');
-  } 
-  // 2. Web Fallbacks
-  else {
+  } else {
     let cleanPhone = (e.phone || '').trim().replace(/[^0-9]/g, '');
     if(cleanPhone.length > 10) cleanPhone = cleanPhone.slice(-10);
 
@@ -1413,59 +1737,57 @@ function triggerShareOption(targetApp){
 }
 
 function saveDirectRepay(entryId){
-  let e=D.entries.find(x=>x.id===entryId);
-  if(!e)return;
+  let e = toArr(D.entries).find(x => x.id === entryId);
+  if(!e) return;
   let amt = +$('detRpAmt').value;
   let mode = $('detRpMode').value;
   let d = due(e);
 
   if(!amt || amt <= 0 || amt > d){
-    toast('Valid amount bharein (Max: '+money(d)+')','er');
+    toast('Valid amount bharein (Max: ' + money(d) + ')', 'er');
     return;
   }
 
-  (D.payments||(D.payments=[])).push({
-    id:String(Date.now()),
-    entryId:e.id,
-    date:today(),
-    amount:amt,
-    method:mode,
-    created:new Date().toISOString()
+  (D.payments || (D.payments = [])).push({
+    id: generateId(),
+    entryId: e.id,
+    date: today(),
+    amount: amt,
+    method: mode,
+    created: new Date().toISOString()
   });
 
   save();
-  toast('Collection saved successfully! ✅','ok');
+  toast('Collection saved! ✅', 'ok');
   showDet(entryId);
 }
 
-// 🖨️ CLEAN & CRISP A4 SIZE PDF PRINT
 function triggerPrint(){
   if(window.Android && window.Android.print){
-    window.Android.print(); // Android Native A4 Print Manager
+    window.Android.print();
   } else {
-    window.print(); // Browser Standard Print
+    window.print();
   }
 }
 
 function printReportPDF(){
-  let fr=$('repFrom').value||today(),to=$('repTo').value||today();
-  if(fr>to){let tmp=fr;fr=to;to=tmp}
+  let fr = $('repFrom').value || today(), to = $('repTo').value || today();
+  if(fr > to){ let tmp = fr; fr = to; to = tmp; }
 
-  let es=D.entries.filter(e=>e.date>=fr&&e.date<=to).sort((a,b)=>a.date.localeCompare(b.date));
-  let xs=D.expenses.filter(e=>e.date>=fr&&e.date<=to).sort((a,b)=>a.date.localeCompare(b.date));
-  let ps=(D.payments||[]).filter(p=>p.date>=fr&&p.date<=to);
+  let es = toArr(D.entries).filter(e => e && e.date && e.date >= fr && e.date <= to).sort((a,b) => String(a.date || '').localeCompare(String(b.date || '')));
+  let xs = toArr(D.expenses).filter(e => e && e.date && e.date >= fr && e.date <= to).sort((a,b) => String(a.date || '').localeCompare(String(b.date || '')));
 
-  let rec=0,cash=0,upi=0;
-  es.forEach(e=>{let a=+e.paid||0,m=e.method||'Cash';rec+=a;if(m==='Cash')cash+=a;else if(m==='UPI')upi+=a});
-  ps.forEach(p=>{let a=+p.amount||0,m=p.method||'Cash';rec+=a;if(m==='Cash')cash+=a;else if(m==='UPI')upi+=a});
+  let rec = 0, cash = 0, upi = 0;
+  es.forEach(e => { let a = +e.paid || 0, m = e.method || 'Cash'; rec += a; if(m === 'Cash') cash += a; else if(m === 'UPI') upi += a; });
+  toArr(D.payments).filter(p => p && p.date && p.date >= fr && p.date <= to).forEach(p => { let a = +p.amount || 0, m = p.method || 'Cash'; rec += a; if(m === 'Cash') cash += a; else if(m === 'UPI') upi += a; });
 
-  let sales=sumA(es,e=>e.total);
-  let disc=sumA(es,e=>e.discount||0);
-  let exp=sumA(xs,e=>e.amount);
-  let dues=sumA(es,due);
-  let net=rec-exp;
+  let sales = sumA(es, e => e.total);
+  let disc = sumA(es, e => e.discount || 0);
+  let exp = sumA(xs, e => e.amount);
+  let dues = sumA(es, due);
+  let net = rec - exp;
 
-  let html=`
+  let html = `
     <div class="print-header">
       <h1>${safe(D.settings.name)}</h1>
       <p>${safe(D.settings.sub)}</p>
@@ -1474,7 +1796,6 @@ function printReportPDF(){
       <div>Report Period: ${fr} to ${to}</div>
       <div>Generated On: ${new Date().toLocaleString('en-IN')}</div>
     </div>
-    
     <div class="print-grid">
       <div class="print-box"><small>Total Sales</small><strong>${money(sales)}</strong></div>
       <div class="print-box"><small>Total Received</small><strong>${money(rec)}</strong></div>
@@ -1485,12 +1806,11 @@ function printReportPDF(){
       <div class="print-box"><small>UPI Received</small><strong>${money(upi)}</strong></div>
       <div class="print-box"><small>Pending Dues</small><strong>${money(dues)}</strong></div>
     </div>
-
     <div class="print-sec-title">Sales Transactions (${es.length} Records)</div>
     <table class="print-table">
       <thead><tr><th>#</th><th>UID</th><th>Date</th><th>Customer</th><th>Mobile</th><th>Services</th><th>Disc</th><th>Total</th><th>Paid</th><th>Due</th><th>Mode</th></tr></thead>
       <tbody>
-        ${es.length?es.map((e,i)=>`
+        ${es.length ? es.map((e,i) => `
           <tr>
             <td>${i+1}</td>
             <td>${e.uid||''}</td>
@@ -1504,55 +1824,39 @@ function printReportPDF(){
             <td>${money(due(e))}</td>
             <td>${safe(e.method)}</td>
           </tr>
-        `).join(''):'<tr><td colspan="11" style="text-align:center">No transactions in this period.</td></tr>'}
+        `).join('') : '<tr><td colspan="11" style="text-align:center">No transactions in this period.</td></tr>'}
       </tbody>
     </table>
-
-    ${xs.length?`
+    ${xs.length ? `
       <div class="print-sec-title">Expenses (${xs.length} Items - Total: ${money(exp)})</div>
       <table class="print-table">
-        <thead>
-          <tr>
-            <th>#</th>
-            <th>Date</th>
-            <th>Description</th>
-            <th>Paid To (Receiver)</th>
-            <th>Mode & UTR</th>
-            <th>Amount</th>
-          </tr>
-        </thead>
+        <thead><tr><th>#</th><th>Date</th><th>Description</th><th>Paid To</th><th>Mode & UTR</th><th>Amount</th></tr></thead>
         <tbody>
-          ${xs.map((x,i)=>`
+          ${xs.map((x,i) => `
             <tr>
               <td>${i+1}</td>
               <td>${x.date}</td>
-              <td>${safe(x.title)}</td>
+              <td><strong>${safe(x.title)}</strong></td>
               <td>${safe(x.receiver || '—')}</td>
-              <td>
-                ${safe(x.method)}
-                ${x.utr ? `<br><small style="color:#555">UTR: ${safe(x.utr)}</small>` : ''}
-              </td>
+              <td>${safe(x.method)} ${x.utr ? `<br><small>UTR: ${safe(x.utr)}</small>` : ''}</td>
               <td><strong>${money(x.amount)}</strong></td>
             </tr>
           `).join('')}
         </tbody>
       </table>
-    `:''}
-
-    <div class="print-footer">
-      Official A4 Computer Generated Statement • ${safe(D.settings.name)}
-    </div>
+    ` : ''}
+    <div class="print-footer">Official A4 Statement • ${safe(D.settings.name)}</div>
   `;
 
-  $('printArea').innerHTML=html;
+  $('printArea').innerHTML = html;
   setTimeout(triggerPrint, 100);
 }
 
 function printRegisterPDF(){
-  let q=($('recQ').value||'').trim().toLowerCase(),fr=$('recFrom').value,to=$('recTo').value;
-  let arr=[...D.entries].filter(e=>(!q||[e.customer,e.phone,e.uid,e.service].join(' ').toLowerCase().includes(q))&&(!fr||e.date>=fr)&&(!to||e.date<=to)).sort((a,b)=>b.date.localeCompare(a.date));
+  let q = ($('recQ').value || '').trim().toLowerCase(), fr = $('recFrom').value, to = $('recTo').value;
+  let arr = [...toArr(D.entries)].filter(e => e && (!q || [e.customer, e.phone, e.uid, e.service].join(' ').toLowerCase().includes(q)) && (!fr || e.date >= fr) && (!to || e.date <= to)).sort((a,b) => String(b.date || '').localeCompare(String(a.date || '')));
 
-  let html=`
+  let html = `
     <div class="print-header">
       <h1>${safe(D.settings.name)}</h1>
       <p>Transaction Register Report (A4 Format)</p>
@@ -1564,7 +1868,7 @@ function printRegisterPDF(){
     <table class="print-table">
       <thead><tr><th>#</th><th>UID</th><th>Date</th><th>Customer</th><th>Mobile</th><th>Services</th><th>Total</th><th>Paid</th><th>Due</th><th>Status</th></tr></thead>
       <tbody>
-        ${arr.length?arr.map((e,i)=>`
+        ${arr.length ? arr.map((e,i) => `
           <tr>
             <td>${i+1}</td>
             <td>${e.uid||''}</td>
@@ -1575,22 +1879,20 @@ function printRegisterPDF(){
             <td>${money(e.total)}</td>
             <td>${money(received(e))}</td>
             <td>${money(due(e))}</td>
-            <td>${due(e)===0?'Paid':(received(e)>0?'Partial':'Due')}</td>
+            <td>${due(e) === 0 ? 'Paid' : (received(e) > 0 ? 'Partial' : 'Due')}</td>
           </tr>
-        `).join(''):'<tr><td colspan="10" style="text-align:center">No records found.</td></tr>'}
+        `).join('') : '<tr><td colspan="10" style="text-align:center">No records found.</td></tr>'}
       </tbody>
     </table>
-    <div class="print-footer">
-      Official Transaction Register • ${safe(D.settings.name)}
-    </div>
+    <div class="print-footer">Official Register • ${safe(D.settings.name)}</div>
   `;
 
-  $('printArea').innerHTML=html;
+  $('printArea').innerHTML = html;
   setTimeout(triggerPrint, 100);
 }
 
 function printExpensePDF(){
-  let xs = [...D.expenses].sort((a,b) => a.date.localeCompare(b.date));
+  let xs = [...toArr(D.expenses)].sort((a,b) => String(a.date || '').localeCompare(String(b.date || '')));
   let tot = sumA(xs, e => e.amount);
 
   let html = `
@@ -1604,16 +1906,7 @@ function printExpensePDF(){
       <div>Printed On: ${new Date().toLocaleString('en-IN')}</div>
     </div>
     <table class="print-table">
-      <thead>
-        <tr>
-          <th>#</th>
-          <th>Date</th>
-          <th>Description</th>
-          <th>Paid To</th>
-          <th>Mode & UTR</th>
-          <th>Amount</th>
-        </tr>
-      </thead>
+      <thead><tr><th>#</th><th>Date</th><th>Description</th><th>Paid To</th><th>Mode & UTR</th><th>Amount</th></tr></thead>
       <tbody>
         ${xs.length ? xs.map((x, i) => `
           <tr>
@@ -1621,28 +1914,23 @@ function printExpensePDF(){
             <td>${x.date}</td>
             <td><strong>${safe(x.title)}</strong></td>
             <td>${safe(x.receiver || '—')}</td>
-            <td>
-              ${safe(x.method)}
-              ${x.utr ? `<br><small style="color:#555">UTR: ${safe(x.utr)}</small>` : ''}
-            </td>
+            <td>${safe(x.method)} ${x.utr ? `<br><small>UTR: ${safe(x.utr)}</small>` : ''}</td>
             <td><strong>${money(x.amount)}</strong></td>
           </tr>
         `).join('') : '<tr><td colspan="6" style="text-align:center">No expense records found.</td></tr>'}
       </tbody>
     </table>
-    <div class="print-footer">
-      Official Expense Ledger • ${safe(D.settings.name)}
-    </div>
+    <div class="print-footer">Official Expense Ledger • ${safe(D.settings.name)}</div>
   `;
 
   $('printArea').innerHTML = html;
   setTimeout(triggerPrint, 100);
 }
 
-// SERVICES SETTINGS
+// SERVICES MANAGEMENT
 function renderSvcManage(){
-  let keys=Object.keys(D.prices);
-  $('svcManage').innerHTML=keys.map((n,i)=>`
+  let keys = Object.keys(D.prices || {});
+  $('svcManage').innerHTML = keys.map((n, i) => `
     <div class="svc-row">
       <span class="svc-row-n">${safe(n)}</span>
       <input class="svc-row-p" type="number" min="0" step="1" value="${D.prices[n]}" onchange="updSvcPriceByIdx(${i},this.value)">
@@ -1650,44 +1938,69 @@ function renderSvcManage(){
     </div>`).join('');
 }
 
-function updSvcPriceByIdx(idx,v){
-  let keys=Object.keys(D.prices);
+function updSvcPriceByIdx(idx, v){
+  let keys = Object.keys(D.prices || {});
   if(keys[idx]){
-    D.prices[keys[idx]]=+v||0;
+    D.prices[keys[idx]] = +v || 0;
     save();
-    toast(`"${keys[idx]}" rate updated to ₹${+v||0}`,'ok');
+    toast(`"${keys[idx]}" rate: ₹${+v || 0} updated`, 'ok');
   }
 }
 
 function delSvcByIdx(idx){
-  let keys=Object.keys(D.prices);
+  let keys = Object.keys(D.prices || {});
   if(!keys[idx]) return;
-  let name=keys[idx];
+  let name = keys[idx];
   delete D.prices[name];
   if(cart[name]) delete cart[name];
   save();
   renderSvcManage();
-  toast(`"${name}" removed`,'ok');
+  toast(`"${name}" removed`, 'ok');
 }
 
 function addSvc(){
-  let name=$('newSvcName').value.trim();
-  let price=+$('newSvcPrice').value||0;
-  if(!name){toast('Service name likhein','er');return}
-  if(D.prices[name]!==undefined){toast('Pehle se maujood hai','er');return}
+  let name = $('newSvcName').value.trim();
+  let price = +$('newSvcPrice').value || 0;
+  if(!name){ toast('Service name likhein', 'er'); return; }
+  if(D.prices[name] !== undefined){ toast('Pehle se maujood hai', 'er'); return; }
 
-  D.prices[name]=price;
+  D.prices[name] = price;
   save();
-  $('newSvcName').value='';
-  $('newSvcPrice').value='';
+  $('newSvcName').value = '';
+  $('newSvcPrice').value = '';
   renderSvcManage();
-  toast(`"${name}" added ✅`,'ok');
+  toast(`"${name}" ₹${price} added ✅`, 'ok');
+}
+
+function saveAllServices(){
+  const rows = document.querySelectorAll('#svcManage .svc-row');
+  rows.forEach(r => {
+    const nameEl = r.querySelector('.svc-row-n');
+    const priceInp = r.querySelector('.svc-row-p');
+    if (nameEl && priceInp) {
+      const name = nameEl.textContent.trim();
+      const price = +priceInp.value || 0;
+      if (name) D.prices[name] = price;
+    }
+  });
+
+  const newName = $('newSvcName').value.trim();
+  const newPrice = +$('newSvcPrice').value || 0;
+  if (newName) {
+    D.prices[newName] = newPrice;
+    $('newSvcName').value = '';
+    $('newSvcPrice').value = '';
+  }
+
+  save();
+  render();
+  toast('✅ सभी सर्विसेज Firebase में सेव और सिंक हो गईं!', 'ok');
 }
 
 function saveSettings(){
-  D.settings={name:$('setName').value.trim()||'Arpana Jan Seva Kendra',sub:$('setSub').value.trim()};
+  D.settings = {name: $('setName').value.trim() || 'Arpana Jan Seva Kendra', sub: $('setSub').value.trim()};
   save();
-  toast('Details Saved ✅','ok');
+  toast('Shop Info Saved & Synced ✅', 'ok');
 }
 
 // EXPENSES
@@ -1700,7 +2013,7 @@ function saveExp(){
   let t = $('expT').value.trim();
   let a = +$('expA').value;
   if(!t || !a || a <= 0){
-    toast('विवरण और राशि दोनों भरें','er');
+    toast('विवरण और राशि दोनों भरें', 'er');
     return;
   }
 
@@ -1709,7 +2022,7 @@ function saveExp(){
   let utr = ($('expUtr').value || '').trim();
 
   D.expenses.push({
-    id: String(Date.now() + Math.random().toString(36).slice(2, 6)),
+    id: generateId(),
     date: $('expD').value || today(),
     title: t,
     amount: a,
@@ -1719,7 +2032,7 @@ function saveExp(){
   });
 
   save();
-  toast('Expense saved ✅', 'ok');
+  toast('Expense saved & synced ✅', 'ok');
 
   $('expT').value = '';
   $('expA').value = '';
@@ -1728,17 +2041,18 @@ function saveExp(){
 }
 
 function delExp(id){
-  D.expenses = D.expenses.filter(x => x.id !== id);
+  D.expenses = toArr(D.expenses).filter(x => x.id !== id);
   save();
   toast('Expense deleted');
 }
 
 function renderExpenses(){
   let mon = today().slice(0,7);
-  $('expMon').textContent = money(sumA(D.expenses.filter(e => e.date.startsWith(mon)), e => e.amount));
-  $('expAll').textContent = money(sumA(D.expenses, e => e.amount));
+  let exps = toArr(D.expenses);
+  $('expMon').textContent = money(sumA(exps.filter(e => e && e.date && String(e.date).startsWith(mon)), e => e.amount));
+  $('expAll').textContent = money(sumA(exps, e => e.amount));
 
-  let sorted = D.expenses.length ? [...D.expenses].sort((a,b) => b.date.localeCompare(a.date)) : [];
+  let sorted = exps.length ? [...exps].sort((a,b) => String(b.date || '').localeCompare(String(a.date || ''))) : [];
 
   let mList = $('expMobileList');
   if(!sorted.length){
@@ -1786,88 +2100,101 @@ function renderExpenses(){
 
 // REPORTS
 function applyReportFilter(type){
-  document.querySelectorAll('.f-btn').forEach(b=>b.classList.remove('active'));
-  let t=today();
-  if(type==='today'){
+  document.querySelectorAll('.f-btn').forEach(b => b.classList.remove('active'));
+  let t = today();
+  if(type === 'today'){
     $('fBtnToday').classList.add('active');
-    $('repFrom').value=t;$('repTo').value=t;
-  }else if(type==='yesterday'){
+    $('repFrom').value = t; $('repTo').value = t;
+  } else if(type === 'yesterday'){
     $('fBtnYesterday').classList.add('active');
-    let y=getYesterday();$('repFrom').value=y;$('repTo').value=y;
-  }else if(type==='thisMonth'){
+    let y = getYesterday(); $('repFrom').value = y; $('repTo').value = y;
+  } else if(type === 'thisMonth'){
     $('fBtnThisMonth').classList.add('active');
-    $('repFrom').value=t.slice(0,7)+'-01';$('repTo').value=t;
-  }else if(type==='lastMonth'){
+    $('repFrom').value = t.slice(0,7) + '-01'; $('repTo').value = t;
+  } else if(type === 'lastMonth'){
     $('fBtnLastMonth').classList.add('active');
-    let d=new Date();d.setDate(1);d.setMonth(d.getMonth()-1);
-    let y=d.getFullYear(),m=String(d.getMonth()+1).padStart(2,'0');
-    let lastDay=new Date(y,d.getMonth()+1,0).getDate();
-    $('repFrom').value=`${y}-${m}-01`;$('repTo').value=`${y}-${m}-${lastDay}`;
-  }else if(type==='thisYear'){
+    let d = new Date(); d.setDate(1); d.setMonth(d.getMonth()-1);
+    let y = d.getFullYear(), m = String(d.getMonth()+1).padStart(2,'0');
+    let lastDay = new Date(y, d.getMonth()+1, 0).getDate();
+    $('repFrom').value = `${y}-${m}-01`; $('repTo').value = `${y}-${m}-${lastDay}`;
+  } else if(type === 'thisYear'){
     $('fBtnThisYear').classList.add('active');
-    let y=new Date().getFullYear();
-    $('repFrom').value=`${y}-01-01`;$('repTo').value=`${y}-12-31`;
+    let y = new Date().getFullYear();
+    $('repFrom').value = `${y}-01-01`; $('repTo').value = `${y}-12-31`;
   }
   renderReportData();
 }
 
 function onCustomDateChange(){
-  document.querySelectorAll('.f-btn').forEach(b=>b.classList.remove('active'));
+  document.querySelectorAll('.f-btn').forEach(b => b.classList.remove('active'));
   renderReportData();
 }
 
 function renderReportData(){
-  let fr=$('repFrom').value||today(),to=$('repTo').value||today();
-  if(fr>to){let tmp=fr;fr=to;to=tmp;$('repFrom').value=fr;$('repTo').value=to}
+  let fr = $('repFrom').value || today(), to = $('repTo').value || today();
+  if(fr > to){ let tmp = fr; fr = to; to = tmp; }
 
-  let es=D.entries.filter(e=>e.date>=fr&&e.date<=to);
-  let xs=D.expenses.filter(e=>e.date>=fr&&e.date<=to);
-  let ps=(D.payments||[]).filter(p=>p.date>=fr&&p.date<=to);
+  let es = toArr(D.entries).filter(e => e && e.date && e.date >= fr && e.date <= to);
+  let xs = toArr(D.expenses).filter(e => e && e.date && e.date >= fr && e.date <= to);
+  let ps = toArr(D.payments).filter(p => p && p.date && p.date >= fr && p.date <= to);
 
-  let rec=0,cash=0,upi=0;
-  es.forEach(e=>{let a=+e.paid||0,m=e.method||'Cash';rec+=a;if(m==='Cash')cash+=a;else if(m==='UPI')upi+=a});
-  ps.forEach(p=>{let a=+p.amount||0,m=p.method||'Cash';rec+=a;if(m==='Cash')cash+=a;else if(m==='UPI')upi+=a});
+  let rec = 0, cash = 0, upi = 0;
+  es.forEach(e => { let a = +e.paid || 0, m = e.method || 'Cash'; rec += a; if(m === 'Cash') cash += a; else if(m === 'UPI') upi += a; });
+  ps.forEach(p => { let a = +p.amount || 0, m = p.method || 'Cash'; rec += a; if(m === 'Cash') cash += a; else if(m === 'UPI') upi += a; });
 
-  let totSales=sumA(es,e=>e.total);
-  let totDisc=sumA(es,e=>e.discount||0);
-  let exp=sumA(xs,e=>e.amount);
-  let totDue=sumA(es,due);
-  let net=rec-exp;
+  let totSales = sumA(es, e => e.total);
+  let totDisc = sumA(es, e => e.discount || 0);
+  let exp = sumA(xs, e => e.amount);
+  let totDue = sumA(es, due);
+  let net = rec - exp;
 
-  $('repCards').innerHTML=[
-    ['Total Sales (बिक्री)',money(totSales),'var(--blue)'],
-    ['Total Received',money(rec),'var(--green)'],
-    ['Total Discount (छूट)',money(totDisc),'var(--amber)'],
-    ['Cash Received',money(cash),''],
-    ['UPI Received',money(upi),''],
-    ['Expenses (कुल खर्च)',money(exp),'var(--amber)'],
-    ['Period Due (उधारी)',money(totDue),'var(--red)'],
-    ['Net Profit (शुद्ध कमाई)',money(net),net>=0?'var(--green)':'var(--red)']
-  ].map(([l,v,c])=>`<div class="r-card"><small>${l}</small><strong${c?` style="color:${c}"`:''}>${v}</strong></div>`).join('');
+  $('repCards').innerHTML = [
+    ['Total Sales (बिक्री)', money(totSales), 'var(--blue)'],
+    ['Total Received', money(rec), 'var(--green)'],
+    ['Total Discount (छूट)', money(totDisc), 'var(--amber)'],
+    ['Cash Received', money(cash), ''],
+    ['UPI Received', money(upi), ''],
+    ['Expenses (कुल खर्च)', money(exp), 'var(--amber)'],
+    ['Period Due (उधारी)', money(totDue), 'var(--red)'],
+    ['Net Profit (शुद्ध कमाई)', money(net), net >= 0 ? 'var(--green)' : 'var(--red)']
+  ].map(([l, v, c]) => `<div class="r-card"><small>${l}</small><strong${c ? ` style="color:${c}"` : ''}>${v}</strong></div>`).join('');
 
-  let mp={};
-  es.forEach(e=>{(e.services||[]).forEach(s=>{if(!mp[s.name])mp[s.name]={count:0,rev:0};mp[s.name].count+=s.qty||1;mp[s.name].rev+=s.sub||0})});
-  let arr=Object.entries(mp).sort((a,b)=>b[1].rev-a[1].rev);
-  $('svcReport').innerHTML=arr.length?`<div class="tbl-wrap"><table><thead><tr><th>Service Name</th><th>Count</th><th>Revenue</th></tr></thead><tbody>`+arr.map(([n,v])=>`<tr><td style="font-weight:700">${safe(n)}</td><td>${v.count}</td><td style="color:var(--green);font-weight:700">${money(v.rev)}</td></tr>`).join('')+'</tbody></table></div>':'<div class="empty">No services in this date range.</div>';
+  let mp = {};
+  es.forEach(e => {
+    toArr(e.services).forEach(s => {
+      if(!s) return;
+      let name = s.name || 'Other';
+      if(!mp[name]) mp[name] = {count:0, rev:0};
+      mp[name].count += (+s.qty || 1);
+      mp[name].rev += (+s.sub || ((+s.price || 0) * (+s.qty || 1)));
+    });
+  });
+  let arr = Object.entries(mp).sort((a,b) => b[1].rev - a[1].rev);
+  $('svcReport').innerHTML = arr.length ? `<div class="tbl-wrap"><table><thead><tr><th>Service Name</th><th>Count</th><th>Revenue</th></tr></thead><tbody>` + arr.map(([n,v]) => `<tr><td style="font-weight:700">${safe(n)}</td><td>${v.count}</td><td style="color:var(--green);font-weight:700">${money(v.rev)}</td></tr>`).join('') + '</tbody></table></div>' : '<div class="empty">No services in this date range.</div>';
 }
 
-function backupJSON(){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(D,null,2)],{type:'application/json'}));a.download='arpana-backup-'+today()+'.json';a.click()}
-$('restoreF').addEventListener('change',async ev=>{
-  let f=ev.target.files[0];if(!f)return;
-  try{let d=JSON.parse(await f.text());if(!Array.isArray(d.entries))throw 0;D={...d};if(!D.prices)D.prices={...DEF};if(!D.payments)D.payments=[];if(!D.expenses)D.expenses=[];if(!D.sid)D.sid=ruid();save();toast('Backup restored ✅','ok')}
-  catch(e){toast('Invalid file format','er')}ev.target.value='';
-});
-function wipeData(){D={entries:[],payments:[],expenses:[],prices:{...DEF},settings:D.settings,sid:D.sid};save();toast('All Data Cleared')}
+function backupJSON(){
+  let a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(D, null, 2)], {type:'application/json'}));
+  a.download = 'arpana-backup-' + today() + '.json';
+  a.click();
+}
 
-loadLocal();
-if(!D.sid)D.sid=ruid();
-if(!D.prices)D.prices={...DEF};
-$('expD').value=today();
-$('repFrom').value=today().slice(0,7)+'-01';
-$('repTo').value=today();
-render();
-
-initFirebaseSync();
+$('restoreF').onchange = async ev => {
+  let f = ev.target.files[0]; if(!f) return;
+  try{
+    let d = JSON.parse(await f.text());
+    if(!Array.isArray(d.entries) && typeof d.entries !== 'object') throw 0;
+    D = {...d};
+    if(!D.prices) D.prices = {...DEF};
+    if(!D.payments) D.payments = [];
+    if(!D.expenses) D.expenses = [];
+    if(!D.sid) D.sid = ruid();
+    save();
+    toast('Backup restored & synced ✅', 'ok');
+  }catch(e){ toast('Invalid file format', 'er'); }
+  ev.target.value = '';
+};
 </script>
 </body>
 </html>
